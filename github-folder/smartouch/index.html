@@ -1148,7 +1148,7 @@ let LNG = 'en', LTAB = null;
 const PUBLIC_VIEWS = { menu: 1, home: 1, login: 1, register: 1 };
 function langWanted() {
   if (view === 'board') { const pick = shop && shop.slug && LS.get('st_tvlang_' + shop.slug); if (pick && LANGS.some(l => l[0] === pick)) return pick; const L = tvLangs(); if (L.length < 2) return L[0]; const sec = Math.max(10, Number(shop.tvLangSec) || 60); return L[Math.floor(Date.now() / 1000 / sec) % L.length]; }
-  if (!PUBLIC_VIEWS[view] || (view !== 'menu' && me.id && (view === 'login' || view === 'register') && my.t)) return 'en';
+  if (view !== 'menu') return 'en';
   const mine = LS.get('st_lang_c');
   return LANGS.some(l => l[0] === mine) ? mine : (view === 'menu' && shop && shop.menuLang) || 'en';
 }
@@ -1391,7 +1391,7 @@ const icon = d => `<div class="ic"><svg viewBox="0 0 24 24">${d}</svg></div>`;
 const gimg = q => 'https://www.google.com/search?tbm=isch&q=' + encodeURIComponent(q);
 
 /* ================= PUBLIC: landing, sign in, register ================= */
-function landNav() { return `<header class="lnav"><a class="logo" href="#home"><i></i>Smartouch</a><nav><a href="#home" data-act="jump" data-to="features">Features</a><a href="#home" data-act="jump" data-to="pricing">Pricing</a><a href="#home" data-act="jump" data-to="faq">FAQ</a></nav>${langSel()}<a class="btn" href="#login">Sign in</a><a class="btn pri" href="#register">Start free trial</a></header>`; }
+function landNav() { return `<header class="lnav"><a class="logo" href="#home"><i></i>Smartouch</a><nav><a href="#home" data-act="jump" data-to="features">Features</a><a href="#home" data-act="jump" data-to="pricing">Pricing</a><a href="#home" data-act="jump" data-to="faq">FAQ</a></nav><a class="btn" href="#login">Sign in</a><a class="btn pri" href="#register">Start free trial</a></header>`; }
 function vHome() {
   const price = rs(config.price), td = Number(config.trialDays) || 0;
   const feats = [['Ready-made menus', `${Object.values(window.SSU_CATALOG || {}).reduce((a, t) => a + t.split('\n').length, 0).toLocaleString('en-IN')} products for hotels, salons, sweet marts, kirana, HOPCOMS, bakeries and juice shops, with prices, GST, HSN and pictures filled in. Pick what you sell.`, '<path d="M4 6h16M4 12h16M4 18h10"/>'],
