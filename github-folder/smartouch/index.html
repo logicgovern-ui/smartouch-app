@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Smartouch</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Playfair+Display:wght@600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Kalam:wght@400;700&family=Playfair+Display:wght@600;800&display=swap">
 <style>
 /* VOICE: calm, light, plain-spoken software for busy Indian shopkeepers
    IDEA: every shop gets its own branded price board; the platform stays quiet around it
    PICTURE: a live TV price board and a phone token on the landing page; each shop's own board, slides and ads
-   COLOUR and TYPE: white and soft grey, near-black buttons, each shop's brand colour as accent; the same system font stack ChatGPT uses
+   COLOUR and TYPE: calm Gen Z layer at the end: warm off-white, soft rounded cards, pill buttons, lime only for small highlights, each shop's brand colour as accent; Bricolage Grotesque headings, Plus Jakarta Sans text
    LAYOUT: landing + pricing; shop admin with a grouped left sidebar; one clear task per screen */
 :root{color-scheme:light;--bg:#f9f9f9;--card:#fff;--ink:#0d0d0d;--mute:#5d5d6b;--line:#e6e6e8;--soft:#f1f1f3;--acc:#e8590c;--acc-ink:#fff;--veg:#1e8e3e;--nv:#c62828;--warn:#fff6dc;--late:#ffe4e1;--ok:#e7f6ec;--font:ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif}
 *{box-sizing:border-box;min-width:0}
@@ -666,6 +666,87 @@ button.bad{border-color:#f3c1bd}button.bad:hover{background:#fbd5d1}
 .plans2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;max-width:900px}.plan2{position:relative;background:#fff;border:1px solid var(--line);border-radius:18px;padding:26px;display:flex;flex-direction:column;gap:8px}.plan2.hot{border:2px solid var(--acc,#c2410c)}.plan2 h3{margin:0}.plan2 .amt{font-size:34px;font-weight:700}.plan2 .amt small{font-size:15px;font-weight:400;color:var(--mute,#666)}.plan2 ul{margin:4px 0 12px;padding-left:18px;display:grid;gap:6px;flex:1}.plan2 .tagb{position:absolute;top:-12px;right:18px;background:var(--acc,#c2410c);color:#fff;font-size:12px;padding:3px 10px;border-radius:99px}.planpick{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.planpick label{border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:4px;cursor:pointer}.planpick label:has(input:checked){border:2px solid var(--acc,#c2410c)}.langsel{width:auto;min-height:0;height:36px;padding:4px 28px 4px 10px;border-radius:999px;font-size:14px;background-color:#fff;color:#111;border:1px solid rgba(0,0,0,.15)}.langsel.full{width:100%;margin-bottom:8px}.mhero .wrap{position:relative}.mlang{position:absolute;top:10px;right:max(4vw,16px);z-index:2}
 .shd{display:flex;align-items:center;gap:10px;padding:10px 18px;background:#fff;border-bottom:1px solid var(--line,#e5e7eb);position:sticky;top:0;z-index:5;flex-wrap:wrap}
 .slin .lg,.shd .lg{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--brand,#c2410c);color:#fff;font-weight:800;font-size:18px}.slin img,.shd img{width:40px;height:40px;border-radius:12px;object-fit:cover}
+
+/* ===== GEN Z THEME (calm): warm off-white, soft rounded cards, pill buttons, lime only for small highlights; Bricolage headings, Plus Jakarta text ===== */
+:root{--bg:#faf8f4;--card:#fff;--ink:#16141a;--mute:#625e6e;--line:#e7e2d9;--soft:#f3efe8;--warn:#fff5d6;--late:#ffe4ea;--ok:#e3f7e8;--lime:#d4f56a;--lime-s:#eefbcf;--vio:#6d5df5;--shadow:0 1px 2px rgba(22,20,26,.04),0 6px 18px rgba(22,20,26,.05);--shadow2:0 2px 4px rgba(22,20,26,.05),0 12px 28px rgba(22,20,26,.08);--font:"Plus Jakarta Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;--head:"Bricolage Grotesque","Plus Jakarta Sans",ui-sans-serif,system-ui,sans-serif}
+body{background:var(--bg)}
+h1,h2,h3,h4,.tok,.tokn,.kpi b,.stats b,.plan2 .amt,.bkbig,.sbrand b{font-family:var(--head)}
+h1{font-weight:700;letter-spacing:-.03em}
+h2{font-weight:700;letter-spacing:-.02em}
+h3{font-weight:600}
+::selection{background:var(--lime);color:var(--ink)}
+/* surfaces */
+.card,.stats div,.plan2,.tcard,.qc{border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+.sheet{border-radius:24px;box-shadow:0 24px 60px rgba(22,20,26,.18)}
+/* buttons */
+button,a.btn,label.btn{font-weight:600;border-color:var(--line);transition:background .15s,border-color .15s}
+button:hover:not(:disabled),a.btn:hover,label.btn:hover{border-color:#cfc8bb}
+.pri{background:var(--ink)!important;border-color:var(--ink)!important;color:#fff!important}
+.big{font-family:var(--head);letter-spacing:-.01em}
+/* inputs */
+input,select,textarea{border-color:#ddd7cc;border-radius:12px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--vio);box-shadow:0 0 0 3px color-mix(in srgb,var(--vio) 18%,transparent)}
+input[type=checkbox],input[type=radio]{accent-color:var(--ink)}
+label.f{color:var(--ink);font-weight:600;font-size:13.5px}
+/* chips, tags */
+.chip{font-weight:600}
+.chip.on{background:var(--ink)!important;color:#fff!important;border-color:var(--ink)!important}
+.pill{font-weight:600}
+.pill.ok{background:var(--lime-s);color:#2c4a00}
+.seg{border-radius:999px}.seg button{border-radius:999px!important}
+.eyebrow{display:inline-block;background:var(--lime-s);color:var(--ink);border-radius:999px;padding:3px 12px;font-weight:700}
+/* banners + toast */
+.banner{background:var(--warn);border:1px solid #f1e3b1;border-radius:14px}
+.banner.bad{background:var(--late);border-color:#f6c9d4}
+#toast{background:var(--ink);color:#fff;font-weight:600}
+/* tables */
+th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);font-weight:700}
+/* store admin sidebar */
+.side{background:#fffdf9}
+.side a.nv{border-radius:12px;color:var(--ink)}
+.side a.nv.on{background:var(--lime-s);color:var(--ink);font-weight:700}
+.side a.nv.on::before{background:var(--ink)}
+.side .grp{font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:11.5px;color:var(--mute)}
+.tabbar a.on{color:var(--ink);font-weight:700}
+.tabbar a.on svg{background:var(--lime-s);border-radius:10px;box-shadow:0 0 0 4px var(--lime-s)}
+/* dashboard, desk, counter */
+.qa a{border-radius:18px}
+.qcol{border-radius:20px}
+.qcol h3{font-family:var(--head)}
+.tokn{font-weight:700;letter-spacing:-.02em}
+.tile{border-radius:16px!important}
+.tile .price{font-family:var(--head);font-weight:700}
+.tot .g{font-family:var(--head);font-weight:700}
+/* customer QR menu */
+.mhero h1{font-weight:700;letter-spacing:-.03em}
+.card.mi{border-radius:18px}
+/* landing + plans */
+.land{background:radial-gradient(800px 460px at 92% -10%,#f0eaff,transparent 64%),radial-gradient(640px 400px at -10% 26%,#eefbe3,transparent 62%),var(--bg)}
+.lnav{background:rgba(250,248,244,.85)}
+.hero h1{font-weight:700;letter-spacing:-.04em}
+.hero h1 em{background:none;-webkit-text-fill-color:currentColor;color:var(--ink);box-shadow:inset 0 -.22em 0 var(--lime)}
+.plan2 .amt{font-weight:700;letter-spacing:-.03em}
+.plan2 .tagb{background:var(--ink);color:#fff}
+/* super admin */
+.bkside nav a.on{background:var(--lime)!important;color:var(--ink)!important;box-shadow:none!important}
+.bkrole{background:var(--lime)!important;color:var(--ink)!important;border:0!important}
+/* phone fixes */
+@media(max-width:640px){.lnav{gap:8px 10px}.lnav nav{order:3;flex:1 1 100%;justify-content:center;gap:4px}.lnav nav a{padding:6px 12px;font-size:14px}.lnav .btn,.lnav button{min-height:38px;padding:6px 14px;font-size:14px}.mhero{padding-top:52px}.mhero h1{font-size:clamp(24px,7vw,32px)}.mlang{top:12px}}
+/* ===== Gen Z pop TV board look ===== */
+.board.genz{--bg2:#faf6ee;--ink2:#121016;--mut2:#5d5870;--ln2:rgba(18,16,22,.18);--tile:#fff;--hl:#7c5cff;background:radial-gradient(60vw 55vh at 102% -5%,#e7dcff,transparent 60%),radial-gradient(55vw 50vh at -5% 105%,#d9fbe8,transparent 60%),#faf6ee;font-family:"Bricolage Grotesque","Plus Jakarta Sans",sans-serif}
+.board.genz .bhead{background:#121016;color:#fff;border-bottom:.6vh solid #c6f24e}
+.board.genz .bname{color:#c6f24e;letter-spacing:-.03em}
+.board.genz .btag{color:#e9e4ff}
+.board.genz .bclock{background:#c6f24e;color:#121016;border:.3vh solid #121016}
+.board.genz .bclock small{color:#121016}
+.board.genz .bopen{background:#ff5fa8;color:#121016}
+.board.genz .mcat{color:#121016}.board.genz .mcat>span{background:#c6f24e;border:.25vh solid #121016;border-radius:99px;padding:.35vh 1.1vw .35vh .4vw;}.board.genz .mcat .ce{background:#fff}.board.genz .mcat small{color:#121016}.board.genz .mcat::after{background:#121016;height:.3vh}
+.board.genz .mrow{border-color:rgba(18,16,22,.15)}
+.board.genz .mrow .mi{background:#fff;box-shadow:none;border:.25vh solid #121016}
+.board.genz .feat{background:#fff;border:.25vh solid #e7e2d9;box-shadow:0 1vh 3vh rgba(18,16,22,.08)}
+.board.genz .feat h4{color:#7c5cff}
+.board.genz .nbadge{background:#ff5fa8;color:#121016}
+.board.genz .bfoot{background:#121016;color:#fff;border-top:.5vh solid #c6f24e}
 </style>
 </head>
 <body>
@@ -2197,7 +2278,7 @@ const SET = [['Company', [['name', 'Company / shop name'], ['tagline', 'Tagline 
   ['Printing', [['printer', 'Bill and order slip printer', [['80', '80 mm receipt printer (most hotels)'], ['58', '58 mm receipt printer (small / mobile)'], ['a4', 'A4 / normal printer']]]]],
   ['QR ordering', [['qrExpiry', 'QR code expires after', [['0', 'Never (recommended): printed table cards always work'], ['15', '15 minutes'], ['30', '30 minutes'], ['60', '1 hour'], ['120', '2 hours']]], ['menuUrl', 'Public QR menu link (no login)']]],
   ['Languages for customers', [['menuLang', 'QR menu starting language (customers can change it)', LANGS], ['tvLang', 'TV board language', LANGS], ['tvLang2', 'TV board second language (switches back and forth)', [['', 'None'], ...LANGS]], ['tvLang3', 'TV board third language', [['', 'None'], ...LANGS]], ['tvLangSec', 'Switch TV language every', [['60', '1 minute'], ['30', '30 seconds'], ['120', '2 minutes'], ['300', '5 minutes']]]]],
-  ['TV board', [['template', 'Board layout', [['menu', 'Menu board (recommended)'], ['cards', 'Photo cards'], ['tiles', 'Category cards'], ['spot', 'Spotlight'], ['grid', 'Compact cards'], ['list', 'Dense rate list']]], ['boardFeature', 'Side panel next to the menu', [['1', 'Show'], ['0', 'Hide']]], ['panelMode', 'Side panel shows', [['ads', 'Ads and offers (best sellers when none)'], ['best', 'Best sellers only']]], ['menuRows', 'Rows per column (menu board)', 'number'], ['boardTheme', 'Board look', [['premium', 'Premium dark'], ['royal', 'Brand colour'], ['chalk', 'Chalkboard'], ['festive', 'Festive gold'], ['fresh', 'Fresh market'], ['neon', 'Neon night'], ['light', 'Classic light'], ['dark', 'Plain dark']]], ['adInvite', '“Advertise here” screen', [['1', 'Show'], ['0', 'Hide']]], ['adRate', 'Ad price shown on that screen (e.g. ₹500 a week)'], ['perPage', 'Products per screen (picture cards / rate list)', 'number'], ['rotate', 'Seconds per menu screen', 'number'], ['footer', 'Footer text']]]];
+  ['TV board', [['template', 'Board layout', [['menu', 'Menu board (recommended)'], ['cards', 'Photo cards'], ['tiles', 'Category cards'], ['spot', 'Spotlight'], ['grid', 'Compact cards'], ['list', 'Dense rate list']]], ['boardFeature', 'Side panel next to the menu', [['1', 'Show'], ['0', 'Hide']]], ['panelMode', 'Side panel shows', [['ads', 'Ads and offers (best sellers when none)'], ['best', 'Best sellers only']]], ['menuRows', 'Rows per column (menu board)', 'number'], ['boardTheme', 'Board look', [['genz', 'Gen Z clean'], ['premium', 'Premium dark'], ['royal', 'Brand colour'], ['chalk', 'Chalkboard'], ['festive', 'Festive gold'], ['fresh', 'Fresh market'], ['neon', 'Neon night'], ['light', 'Classic light'], ['dark', 'Plain dark']]], ['adInvite', '“Advertise here” screen', [['1', 'Show'], ['0', 'Hide']]], ['adRate', 'Ad price shown on that screen (e.g. ₹500 a week)'], ['perPage', 'Products per screen (picture cards / rate list)', 'number'], ['rotate', 'Seconds per menu screen', 'number'], ['footer', 'Footer text']]]];
 function vTeam() {
   const T = shop.staff || [];
   return `<h1>Staff logins</h1><p class="sub">Give each person their own login with a PIN. On a staff device they see only the Order desk, not your sales, settings or subscription. Every order they complete is saved with their name.</p>
@@ -2520,7 +2601,7 @@ function boardPages() {
   if (cur.length) pages.push(cur); return pages.length ? pages : [[]];
 }
 function boardSeq() { const pages = boardPages(), sl = activeSlides(), base = [], n = Math.max(pages.length, sl.length); for (let k = 0; k < n; k++) { if (k < pages.length || !sl.length) base.push({ t: 'menu', k: k % pages.length }); if (sl.length) base.push({ t: 'slide', s: sl[k % sl.length] }); } if (!base.length) base.push({ t: 'menu', k: 0 }); if (shop.adInvite === false || (shop.slides || []).filter(x => x.type === 'ad' && slideLive(x)).length >= 3) return base; const menus = base.filter(x => x.t === 'menu').length, reps = Math.max(1, Math.min(3, Math.ceil(3 / Math.max(1, menus)))), seq = []; for (let r = 0; r < reps; r++) seq.push(...base); seq.push({ t: 'slide', s: { kind: 'invite', dur: 10 } }); return seq; }
-const BTH = { light: '', dark: 'dark', premium: 'dark prem', royal: 'dark royal', chalk: 'dark chalk', festive: 'dark fest', fresh: 'fresh', neon: 'dark neon' };
+const BTH = { genz: 'genz', light: '', dark: 'dark', premium: 'dark prem', royal: 'dark royal', chalk: 'dark chalk', festive: 'dark fest', fresh: 'fresh', neon: 'dark neon' };
 const LOOKS = [
   ['premium', 'Premium dark', 'Dark with a glow in your brand colour', b => ({ bg: `radial-gradient(120% 90% at 90% 0,${b}66,transparent 60%),#0d0e12`, head: `linear-gradient(100deg,${b},${b}aa)`, ink: '#f5f3ee', cat: '#ffffff', price: '#f5f3ee', hot: `${b}40`, font: 'inherit' })],
   ['royal', 'Brand colour', 'Your brand colour fills the screen', b => ({ bg: `linear-gradient(160deg,${b},#0a0a0f)`, head: 'rgba(0,0,0,.25)', ink: '#ffffff', cat: '#ffd666', price: '#ffffff', hot: 'rgba(255,214,102,.18)', font: 'inherit' })],
@@ -2528,6 +2609,7 @@ const LOOKS = [
   ['festive', 'Festive gold', 'Maroon and gold, made for sweets and festivals', () => ({ bg: 'linear-gradient(160deg,#3a0f1c,#1d0710)', head: 'linear-gradient(100deg,#5a1426,#2a0710)', ink: '#fff4e0', cat: '#f3c969', price: '#fff4e0', hot: 'rgba(243,201,105,.16)', font: '"Playfair Display",Georgia,serif', gold: 1 })],
   ['fresh', 'Fresh market', 'Light and leafy, for fruit, vegetables and groceries', () => ({ bg: 'radial-gradient(70% 70% at 100% 0,#e3f2d8,transparent 60%),#fbfaf3', head: 'linear-gradient(100deg,#2f7d32,#1b5e20)', ink: '#1d2b1f', cat: '#2f7d32', price: '#1d2b1f', hot: '#e3f2d8', font: 'inherit' })],
   ['neon', 'Neon night', 'Glowing pink and blue, for juice, ice cream and cafés', () => ({ bg: 'radial-gradient(60% 60% at 85% 10%,rgba(236,72,153,.35),transparent 60%),radial-gradient(60% 60% at 10% 100%,rgba(34,211,238,.3),transparent 60%),#07070c', head: 'rgba(255,255,255,.04)', ink: '#f4f4ff', cat: '#22d3ee', price: '#f9a8d4', hot: 'rgba(236,72,153,.22)', font: 'inherit', neon: 1 })],
+  ['genz', 'Gen Z clean', 'Warm white, dark header and a lime accent', b => ({ bg: 'radial-gradient(60% 60% at 100% 0,#e7dcff,transparent 60%),#faf6ee', head: '#121016', ink: '#121016', cat: '#7c5cff', price: '#121016', hot: '#c6f24e', font: '"Bricolage Grotesque",sans-serif' })],
   ['light', 'Classic light', 'White and clean, easy to read in bright shops', b => ({ bg: '#ffffff', head: `linear-gradient(100deg,${b},${b}cc)`, ink: '#111111', cat: b, price: '#111111', hot: `${b}22`, font: 'inherit' })],
   ['dark', 'Plain dark', 'Simple dark board, no effects', b => ({ bg: '#121513', head: b, ink: '#f5f3ee', cat: '#ffffff', price: '#f5f3ee', hot: 'rgba(255,255,255,.08)', font: 'inherit' })]
 ];
