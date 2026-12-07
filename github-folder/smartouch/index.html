@@ -785,7 +785,7 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute
 .mi .art{grid-row:1/6}.mi .a{grid-row:1/6}.mi .mdesc{color:var(--mute,#666);font-size:13.5px;line-height:1.35}.mi .spice{font-size:13px;margin-left:2px}.mi.hasph .art.a72{width:92px;height:92px;border-radius:14px}
 .devp{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 12px}.devp .langsel{min-height:34px;padding:4px 8px;font-size:14px;width:auto}
 .shell.simple .mainc{font-size:17px}.shell.simple .mainc button,.shell.simple .mainc .btn{min-height:50px;font-size:17px;padding:10px 18px}.shell.simple .mainc button.sm,.shell.simple .mainc .btn.sm{min-height:44px;font-size:16px}.shell.simple .side .nv{font-size:17px;padding:12px 14px}.shell.simple input,.shell.simple select{min-height:48px;font-size:17px}
-.aic .tipbox{background:color-mix(in srgb,var(--acc) 7%,#fff);border-radius:12px;padding:10px 12px;margin-top:10px;display:grid;gap:4px}.vmic{min-width:170px}
+.aic .tipbox{background:color-mix(in srgb,var(--acc) 7%,#fff);border-radius:12px;padding:10px 12px;margin-top:10px;display:grid;gap:4px}.askres .ask-head{font-size:1.08em;font-weight:600;line-height:1.4}.askres .ask-head b{color:var(--acc)}.askres .ask-pts{margin:4px 0 0;padding-left:20px;display:grid;gap:3px}.askres .ask-pts b{font-weight:600}.vmic{min-width:170px}
 .advc{display:grid;gap:6px;padding:14px}.advc .row{gap:8px}tr.dim{opacity:.55}
 .chat{display:grid;gap:6px;max-height:300px;overflow:auto;background:var(--soft);border-radius:12px;padding:10px}.chat div{padding:8px 12px;border-radius:14px;max-width:85%;white-space:pre-wrap}.chat .me{justify-self:end;background:var(--acc);color:var(--acc-ink)}.chat .ai{justify-self:start;background:#fff;border:1px solid var(--line)}
 .getapp .card{display:grid;gap:8px;align-content:start}.getapp .qrbox svg{width:100%;height:auto}
@@ -2772,6 +2772,12 @@ const F_ACTS = ['advnew', 'avadd', 'avcust', 'avdel', 'avsave', 'advready', 'adv
 let tips = null, askOut = '', askBusy = false;
 const AILANGS = [['en', 'English'], ['kn', 'ಕನ್ನಡ'], ['hi', 'हिन्दी'], ['ta', 'தமிழ்']];
 const aiCfg = () => ({ on: false, lang: staffLang(), wa: true, ask: false, to: '', ...(shop.aiTips || {}) });
+function askFmt(t) {
+  const md = x => esc(x).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\*([^*\s][^*]*)\*/g, '$1').replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g, (m, y, mo, d) => { const D = new Date(+y, +mo - 1, +d); return isNaN(D) ? m : D.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' }); }).replace(/ {2,}/g, ' ');
+  const L = String(t).split(/\n+/).map(x => x.trim()).filter(Boolean); if (!L.length) return '';
+  const pts = [], rest = []; L.slice(1).forEach(x => { const m = x.match(/^(?:[-•*]|\d+[.)])\s*(.+)$/); (m ? pts : rest).push(m ? m[1] : x); });
+  return `<div class="ask-head">${md(L[0].replace(/^(?:[-•*]|\d+[.)])\s*/, ''))}</div>${rest.map(x => `<p style="margin:6px 0 0">${md(x)}</p>`).join('')}${pts.length ? `<ul class="ask-pts">${pts.map(x => `<li>${md(x)}</li>`).join('')}</ul>` : ''}`;
+}
 function aiCard() {
   if (!SELF || !has('aitips') || !ownsT(shop.uid)) return '';
   const c = aiCfg(), fresh = tips && tips.text && tips.day >= isoDay(Date.now() - 864e5);
@@ -2779,7 +2785,7 @@ function aiCard() {
   ${fresh ? `<div class="tipbox"><b>Today’s tips</b><div style="white-space:pre-line">${esc(tips.text)}</div></div>` : ''}
   <div class="row" style="margin-top:10px"><input id="ask-q" maxlength="300" placeholder="e.g. Which dish sold most last week? How were sales on Sunday?" style="flex:1 1 260px"><button class="acc" data-act="ask" ${askBusy ? 'disabled' : ''}>${askBusy ? 'Thinking…' : 'Ask'}</button></div>
   <div class="row small" style="gap:6px;margin-top:6px">${['How were sales yesterday?', 'Top 5 items this week', 'Which day is slowest?'].map(q => `<button class="chip" data-act="askq" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
-  ${askOut ? `<div class="tipbox" id="askout" style="margin-top:10px;white-space:pre-line">${esc(askOut)}</div>` : ''}</div>`;
+  ${askOut ? `<div class="tipbox askres" id="askout" style="margin-top:10px">${askFmt(askOut)}</div>` : ''}</div>`;
 }
 function tipSheet() {
   const c = aiCfg();
@@ -2846,7 +2852,7 @@ function voiceMic() {
 }
 document.addEventListener('input', e => { if (e.target && e.target.id === 'v-text') { vState.text = e.target.value; const P = parseVoice(vState.text), o = $('#v-out'); if (o) o.innerHTML = voiceOut(P); const b = $('[data-act=vadd]'); if (b) { b.disabled = !P.got.length; b.textContent = 'Add ' + (P.got.length ? P.got.length + ' item' + (P.got.length > 1 ? 's' : '') + ' ' : '') + 'to the bill'; } } });
 async function aiAct(a, b) {
-  if (a === 'ask' || a === 'askq') { const q = a === 'askq' ? b.dataset.q : (($('#ask-q') || {}).value || '').trim(); if (q.length < 3) return toast('Type a question'); askBusy = true; askOut = ''; render(); try { const r = await api('ask', { tid: shop.uid, q, lang: staffLang() }); askOut = '❓ ' + q + '\n' + (r.answer || 'No answer'); } catch (e) { toast(e.message); } finally { askBusy = false; render(); } }
+  if (a === 'ask' || a === 'askq') { const q = a === 'askq' ? b.dataset.q : (($('#ask-q') || {}).value || '').trim(); if (q.length < 3) return toast('Type a question'); askBusy = true; askOut = ''; render(); try { const r = await api('ask', { tid: shop.uid, q, lang: staffLang() }); askOut = String(r.answer || 'No answer').replace(/^\s*(❓|Q:|Question:).*\n/i, ''); } catch (e) { toast(e.message); } finally { askBusy = false; render(); } }
   else if (a === 'tipset') openModal(tipSheet());
   else if (a === 'tipsave') { const v = k => (($('#' + k) || {}).value || '').trim(), to = v('tp-to'); if (to && !waNum(to)) return toast('Check the WhatsApp number'); const s2 = clone(shop); s2.aiTips = { on: $('#tp-on').checked, lang: v('tp-lang') || 'en', wa: $('#tp-wa').checked, ask: $('#tp-ask').checked, to: to.replace(/[^\d+]/g, '').slice(0, 16) }; await saveShop(s2); closeModal(); toast(s2.aiTips.on ? 'Morning tips switched on' : 'Saved'); render(); }
   else if (a === 'voice') { vState.text = ''; vState.lang = staffLang(); openModal(voiceSheet()); }
