@@ -1787,7 +1787,7 @@ function prodCards() {
 }
 function vProducts() {
   const rows = xls.rows;
-  return `<div class="row"><h1 style="flex:1 1 auto">Products</h1><button class="acc" data-act="additem">Add product</button><button data-act="addready">Add from ready-made lists</button><label class="btn">📷 Set up from a menu photo<input type="file" accept="image/*" data-scan="1" hidden></label></div>
+  return `<div class="row"><h1 style="flex:1 1 auto">Products</h1><button class="acc" data-act="additem">Add product</button><button data-act="addready">Add from ready-made lists</button><label class="btn">📷 Set up from a menu photo<input type="file" accept="image/*" data-scan="1" hidden></label>${aiPicAllBtn()}</div>
   <p class="sub">${shop.items.length} products. Tap a product to change its price, picture, GST or stock. Changes show on the TV board and QR menu straight away.</p>
   <div class="toolbar"><input id="pq" type="search" placeholder="Search products or HSN" value="${esc(pQ)}" aria-label="Search products" style="flex:1 1 240px;max-width:420px"><button class="sm" data-act="bulkpct">Change all prices by %</button></div>
   <div class="chips">${['all', ...shop.cats].map(c => `<button class="chip ${pCat === c ? 'on' : ''}" data-act="pcat" data-c="${esc(c)}">${c === 'all' ? 'All' : esc(c)}</button>`).join('')}</div>
@@ -1812,8 +1812,8 @@ function itemSheet() {
    <div class="found" id="e-found">${found.map((m, k) => `<button type="button" data-act="usecat" data-k="${k}"><span class="art a40">${esc(m.art)}</span><span style="flex:1"><b>${esc(m.name)}</b><br><span class="mute small">${esc(m.cat)} · ${esc((PROFILES[m._from] || {}).name || '')}</span></span><span class="price">${m.model === 'variants' ? rs(m.variants[0].p) + '+' : rs(m.price)}</span></button>`).join('')}</div>
    ${sampler ? '<div class="row"><button type="button" class="sm" data-act="aifill">Not in the list? Fill details with AI</button><span class="mute small">Uses the name you type below</span></div>' : ''}</div>` : ''}
   <div class="row" style="align-items:flex-start;gap:16px">${art}<div style="flex:1 1 260px;display:grid;gap:8px">
-   <div class="row"><button type="button" class="sm" data-act="togglepick">${edit.pick ? 'Hide photos' : 'Choose photo'}</button><label class="btn sm">Upload photo<input type="file" id="e-file" accept="image/*" hidden></label><a class="btn sm" href="${esc(gimg(d.name))}" target="_blank" rel="noopener">Search Google Images ↗</a>${d.imageId ? '<button type="button" class="sm" data-act="noimg">Use picture instead</button>' : ''}</div>
-   <p class="mute small" style="margin:0">From Google Images: open the image, copy it, then paste here with Ctrl+V (or long-press → Paste on a phone).</p></div></div>
+   <div class="row"><button type="button" class="sm" data-act="togglepick">${edit.pick ? 'Hide photos' : 'Choose photo'}</button><label class="btn sm">Upload photo<input type="file" id="e-file" accept="image/*" hidden></label>${aiPicBtn()}<a class="btn sm" href="${esc(gimg(d.name))}" target="_blank" rel="noopener">Search Google Images ↗</a>${d.imageId ? '<button type="button" class="sm" data-act="noimg">Use picture instead</button>' : ''}</div>
+   <p class="mute small" style="margin:0">From Google Images: open the image, copy it, then paste here with Ctrl+V (or long-press → Paste on a phone).</p>${aiPicNote()}</div></div>
   ${edit.pick ? `<div class="card" style="display:grid;gap:8px"><input id="e-pq" type="search" placeholder="Search your photos" value="${esc(edit.pq || '')}"><div class="drop" id="e-drop">Drop a photo here or paste with Ctrl+V</div><div class="igrid" id="e-pick">${picker(edit.pq || '')}</div></div>` : ''}
   <div class="form">
    <div class="grid2"><label class="f">Name<input id="e-name" value="${esc(d.name)}" maxlength="60"></label><label class="f">Category<input id="e-cat" value="${esc(d.cat)}" list="cats" maxlength="40"></label></div>
@@ -2408,6 +2408,71 @@ function vReports() {
 
 /* ----- subscription, settings ----- */
 /* ---------- module pages ---------- */
+/* ---------- Batch H: AI pictures for menu items ---------- */
+let aipBusy = false, aipStop = false;
+const AIP_FOOD = ['restaurant', 'sweet_shop', 'bakery_cafe', 'juice_icecream'];
+function aiKind(i, prof) { const p = prof || (shop && shop.profile) || 'custom'; if (p === 'hopcoms_fruit_veg') return 'produce'; if (p === 'salon') return 'service'; if (p === 'general_retail') return 'product'; if (AIP_FOOD.includes(p)) return 'food'; return i && i.veg != null ? 'food' : 'product'; }
+const aiPicOk = () => !!(SELF && shop && ownsT(shop.uid));
+async function aiPicFile(i, prof, tid) {
+  const r = await api('aiphoto', { tid: tid || '', name: i.name, cat: i.cat || '', desc: i.desc || '', veg: i.veg ?? null, kind: aiKind(i, prof) });
+  const m = String(r.img || '').match(/^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/); if (!m) throw new Error('No picture came back. Please try again.');
+  const bin = atob(m[1]), u = new Uint8Array(bin.length); for (let k = 0; k < bin.length; k++) u[k] = bin.charCodeAt(k);
+  return new File([u], String(i.name || 'item').replace(/[\\/:*?"<>|]+/g, ' ').slice(0, 50) + '.jpg', { type: 'image/jpeg' });
+}
+const aiPicBtn = () => aiPicOk() ? `<button type="button" class="sm" data-act="aipic1" ${aipBusy ? 'disabled' : ''}>${aipBusy ? 'Making picture…' : '✨ AI picture'}</button>` : '';
+const aiPicNote = () => aiPicOk() ? '<p class="mute small" style="margin:0">✨ AI picture draws a photo from the item name in about 10 seconds. It is computer-made, so check it looks like your dish before using it.</p>' : '';
+const aiPicAllBtn = () => aiPicOk() ? `<button data-act="aipicall" ${aipBusy ? 'disabled' : ''}>${aipBusy ? 'Making AI pictures…' : '✨ AI pictures for items without one'}</button>` : '';
+const aiPicLibBtn = () => SELF ? `<button data-act="aipiclib" ${libBusy || aipBusy || !assets ? 'disabled' : ''}>✨ Make AI pictures for missing</button>` : '';
+const H_ACTS = ['aipic1', 'aipicall', 'aipicgo', 'aipiclib', 'aipiclibgo', 'aipicstop'];
+async function hAct(a, b) {
+  if (a === 'aipicstop') { aipStop = true; toast('Stopping after this picture…'); return; }
+  if (a === 'aipic1') {
+    if (!edit || aipBusy) return; readEdit(); const nm = (edit.d.name || '').trim(); if (!nm || nm === 'New product') return toast('Type the item name first');
+    aipBusy = true; reItem(); const ed = edit;
+    try { const f = await aiPicFile(ed.d, null, shop.uid); const id = await addImage(f, nm + ' (AI)'); if (edit === ed && !$('#modal').hidden) { readEdit(); edit.d.imageId = id; } toast('AI picture added. Check it looks right, then Save.'); }
+    catch (e) { toast(e.message || 'Could not make the picture'); }
+    finally { aipBusy = false; if (edit === ed && !$('#modal').hidden) reItem(); }
+    return;
+  }
+  if (a === 'aipicall') {
+    const list = shop.items.filter(i => !imgOf(i));
+    if (!list.length) return toast('Every item already has a picture');
+    openModal(`<h3 style="margin:0 0 8px">AI pictures for ${list.length} item${list.length === 1 ? '' : 's'}</h3><p>Smartouch will draw a picture for each item that has no photo yet${list.length > 150 ? ' (the first 150 today; you can make 150 a day)' : ''}. Each takes about 10 seconds. Keep this screen open.</p><p class="mute small">Pictures are computer-made from the item name, so check them afterwards. You can change any picture by tapping the item.</p><div class="row"><button class="acc" data-act="aipicgo">Make pictures</button><button data-act="close">Cancel</button></div>`);
+    return;
+  }
+  if (a === 'aipicgo') {
+    closeModal(); if (aipBusy) return; const todo = shop.items.filter(i => !imgOf(i)).slice(0, 150); aipBusy = true; aipStop = false; render();
+    const got = {}; let ok = 0, bad = 0, why = '';
+    const flush = async () => { const ids = Object.keys(got); if (!ids.length) return; const s = clone(shop); let n = 0; s.items.forEach(x => { if (got[x.id] && !x.imageId) { x.imageId = got[x.id]; n++; } }); for (const k of ids) delete got[k]; if (n) await saveShop(s); };
+    try { for (let k = 0; k < todo.length && !aipStop; k++) { const it = todo[k]; toast(`✨ Picture ${k + 1} of ${todo.length}: ${it.name}`);
+        try { const f = await aiPicFile(it, null, shop.uid); got[it.id] = await addImage(f, it.name + ' (AI)'); ok++; }
+        catch (e) { bad++; if (e.status === 429 || e.status === 403) { why = e.message; break; } }
+        if (Object.keys(got).length >= 5) await flush(); }
+      await flush();
+    } finally { aipBusy = false; render(); }
+    toast(why ? `${ok} pictures made. ${why}` : `Done: ${ok} AI picture${ok === 1 ? '' : 's'} added${bad ? `, ${bad} could not be made (try again later)` : ''}${aipStop ? ' (stopped)' : ''}.`);
+    return;
+  }
+  if (a === 'aipiclib') {
+    const C = catNames(), keys = libType === 'all' ? Object.keys(C) : [libType], seen = new Set(), miss = [];
+    for (const k of keys) for (const x of C[k] || []) { const n = normName(x.name); if (!lib[n] && !seen.has(n) && (!libQ || x.name.toLowerCase().includes(libQ))) { seen.add(n); miss.push(x); } }
+    if (!miss.length) return toast('No missing photos in this list');
+    openModal(`<h3 style="margin:0 0 8px">AI pictures for the photo library</h3><p>${miss.length} ready-made item${miss.length === 1 ? ' has' : 's have'} no photo in this list. Smartouch will draw up to 200 now (about 10 seconds each, up to 1,000 a day). Keep this screen open.</p><p class="mute small">Every store with these items will see the pictures unless it has its own photo. Check them afterwards and replace any that look wrong.</p><div class="row"><button class="acc" data-act="aipiclibgo">Make pictures</button><button data-act="close">Cancel</button></div>`);
+    return;
+  }
+  if (a === 'aipiclibgo') {
+    closeModal(); if (aipBusy || libBusy) return;
+    const C = catNames(), keys = libType === 'all' ? Object.keys(C) : [libType], seen = new Set(), miss = [];
+    for (const k of keys) for (const x of C[k] || []) { const n = normName(x.name); if (!lib[n] && !seen.has(n) && (!libQ || x.name.toLowerCase().includes(libQ))) { seen.add(n); miss.push([k, x]); } }
+    aipBusy = true; aipStop = false; let ok = 0, bad = 0, why = '';
+    const prog = t => { libMsg = t; const el = $('#lib-prog'); if (el) { el.hidden = false; el.innerHTML = esc(t) + ' <button class="sm" data-act="aipicstop">Stop</button>'; } };
+    try { const todo = miss.slice(0, 200); for (let k = 0; k < todo.length && !aipStop; k++) { const [pk, x] = todo[k]; prog(`✨ Making picture ${k + 1} of ${todo.length}: ${x.name}`);
+        try { const f = await aiPicFile(x, pk, ''); const { blob } = await shrink(f, 640); const r = await assets.upload(blob); await libSave([[normName(x.name), BLOBP + r.id]]); ok++; }
+        catch (e) { bad++; if (e.status === 429 || e.status === 403) { why = e.message; break; } } }
+    } finally { aipBusy = false; libMsg = why ? `${ok} pictures made. ${why}` : `Done: ${ok} AI picture${ok === 1 ? '' : 's'} added to the library${bad ? `, ${bad} could not be made` : ''}${aipStop ? ' (stopped)' : ''}.`; render(); }
+    return;
+  }
+}
 /* ---------- Apps (PWA, Android, Windows/Mac), printers, AI phone assistant ---------- */
 const REL = 'https://github.com/logicgovern-ui/smartouch-app/releases/download/apps/';
 let instEvt = null, callLogD = { list: [] }, ctest = null, ctestBusy = false, btDevs = null, dtPrinters = null;
@@ -3744,7 +3809,7 @@ function vLibrary() {
   const total = all.size, have = [...all.keys()].filter(k => lib[k]).length, extra = Object.keys(lib).filter(k => !all.has(k)).length, pct = total ? Math.round(have / total * 100) : 0;
   const list = (libType === 'all' ? [...all.values()] : C[libType] || []).filter(x => !libQ || x.name.toLowerCase().includes(libQ));
   const missing = list.filter(x => !lib[normName(x.name)]), done = list.filter(x => lib[normName(x.name)]);
-  return `<div class="row" style="margin-bottom:4px"><h1 style="margin:0">Photo library</h1><span class="spacer"></span><label class="btn acc ${libBusy || !assets ? 'dis' : ''}">Upload photos<input type="file" id="lib-files" multiple accept="image/*" hidden ${libBusy || !assets ? 'disabled' : ''}></label><label class="btn ${libBusy || !assets ? 'dis' : ''}">Upload a whole folder<input type="file" id="lib-dir" webkitdirectory multiple hidden ${libBusy || !assets ? 'disabled' : ''}></label></div>
+  return `<div class="row" style="margin-bottom:4px"><h1 style="margin:0">Photo library</h1><span class="spacer"></span><label class="btn acc ${libBusy || !assets ? 'dis' : ''}">Upload photos<input type="file" id="lib-files" multiple accept="image/*" hidden ${libBusy || !assets ? 'disabled' : ''}></label><label class="btn ${libBusy || !assets ? 'dis' : ''}">Upload a whole folder<input type="file" id="lib-dir" webkitdirectory multiple hidden ${libBusy || !assets ? 'disabled' : ''}></label>${aiPicLibBtn()}</div>
   <p class="sub">Load real food and product photos once for every store. Name each photo after the item (for example <b>Masala dosa.jpg</b>, <b>Toor dal 1 kg.png</b>) and the app matches them by name. Every store’s matching item shows the photo on its TV board, QR menu and billing screen, unless the store uploaded its own picture.</p>
   ${assets ? '' : '<div class="banner bad">Photo upload works in the hosted app on claude.ai.</div>'}
   <div id="lib-prog" class="banner" ${libBusy || libMsg ? '' : 'hidden'}>${esc(libMsg)}</div>
@@ -4188,6 +4253,7 @@ document.addEventListener('click', async e => {
   else if (['ask', 'askq', 'tipset', 'tipsave', 'voice', 'vmic', 'vadd', 'wahooksave'].includes(a)) await aiAct(a, b);
   else if (F_ACTS.includes(a)) await fAct(a, b);
   else if (G_ACTS.includes(a)) await gAct(a, b);
+  else if (H_ACTS.includes(a)) await hAct(a, b);
   else if (a === 'add' && item) choose(item, l => { if (!l) return; addLine(menuCart, l); saveCart(); closeModal(); render(); toast(item.name + ' added'); });
   else if (a === 'pickv' && chooseCb) chooseCb(b.dataset.n);
   else if (a === 'pickw' && chooseCb) chooseCb(+b.dataset.g);
