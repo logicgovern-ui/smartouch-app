@@ -1,0 +1,12 @@
+{
+  "appId": "com.governlogic.smartouch",
+  "appName": "Smartouch",
+  "webDir": "www",
+  "server": {
+    "url": "https://governlogic.com/smartouch/",
+    "cleartext": false,
+    "androidScheme": "https"
+  },
+  "android": { "allowMixedContent": false },
+  "backgroundColor": "#f9f9f9"
+}
