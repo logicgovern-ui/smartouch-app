@@ -1,0 +1,38 @@
+name: Desktop app
+on:
+  push:
+    branches: [main]
+    paths: ['apps/desktop/**', '.github/workflows/desktop.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: apps/desktop
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: App icon
+        shell: bash
+        run: curl -fsSL https://governlogic.com/smartouch/icon-512.png -o icon.png
+      - run: npm install
+      - run: npx electron-builder --publish never
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apps
+          name: Smartouch apps
+          files: |
+            apps/desktop/dist/Smartouch-Setup.exe
+            apps/desktop/dist/Smartouch.dmg
+          fail_on_unmatched_files: false

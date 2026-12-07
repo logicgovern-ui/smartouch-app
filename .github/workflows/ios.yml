@@ -1,0 +1,20 @@
+name: iPhone app (build check)
+# Builds the iPhone project for the simulator to make sure it compiles.
+# Publishing to the App Store needs an Apple Developer account; add signing later.
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: mkdir -p www && cp offline.html www/index.html
+      - run: npx cap add ios && npx cap sync ios
+      - run: xcodebuild -project ios/App/App.xcodeproj -scheme App -sdk iphonesimulator -configuration Debug build CODE_SIGNING_ALLOWED=NO
