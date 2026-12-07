@@ -171,7 +171,7 @@ footer.lf{padding:28px 0 48px;color:var(--mute);font-size:14px;border-top:1px so
 .qc .hd{display:flex;align-items:baseline;gap:10px}.qc .hd b{font-size:26px;font-weight:700}.qc ul{margin:0;padding-left:18px}
 .hubbar{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid var(--line,#e5e7eb)}.hubbar .chip{text-decoration:none}
 .cvbtn{display:inline-flex;align-items:center;gap:6px;border-radius:99px;background:var(--brand,var(--acc));color:#fff;font-weight:700;padding:10px 16px;border:0;box-shadow:0 6px 18px color-mix(in srgb,var(--brand,var(--acc)) 35%,transparent)}
-.cvmic{min-width:170px}.cvwave{display:flex;align-items:center;gap:4px;color:var(--brand,var(--acc));font-weight:600}.cvwave span{width:4px;height:14px;border-radius:2px;background:currentColor;animation:cvw 1s ease-in-out infinite}.cvwave span:nth-child(2){animation-delay:.15s}.cvwave span:nth-child(3){animation-delay:.3s}.cvwave span:nth-child(4){animation-delay:.45s}.cvwave span:nth-child(5){animation-delay:.6s}@keyframes cvw{50%{height:26px}}
+.cvmic{min-width:170px}.camwrap{position:relative;border-radius:16px;overflow:hidden;background:#111;aspect-ratio:4/3}.camwrap video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}.camoval{position:absolute;inset:12% 25%;border:3px dashed rgba(255,255,255,.8);border-radius:50%}.fthumb{width:34px;height:34px;border-radius:8px;object-fit:cover;border:2px solid #22a06b;margin-top:4px}.fthumb.bad{border-color:#dc2626}.vclog{display:grid;gap:6px;max-height:42vh;overflow:auto}.vcl{display:grid;gap:2px;background:#f0fbf5;border-radius:10px;padding:8px 10px}.vcl.miss{background:#fff4f2}.cvwave{display:flex;align-items:center;gap:4px;color:var(--brand,var(--acc));font-weight:600}.cvwave span{width:4px;height:14px;border-radius:2px;background:currentColor;animation:cvw 1s ease-in-out infinite}.cvwave span:nth-child(2){animation-delay:.15s}.cvwave span:nth-child(3){animation-delay:.3s}.cvwave span:nth-child(4){animation-delay:.45s}.cvwave span:nth-child(5){animation-delay:.6s}@keyframes cvw{50%{height:26px}}
 .capay{display:grid;gap:8px;margin:0 0 12px;border:2px solid #22a06b;background:#f0fbf5}.capt.payok{outline:3px solid #22a06b}
 .calwrap{overflow:auto;max-height:70vh}.calhrs{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.calhrs select{width:auto;min-width:0;padding:6px 8px}.cal th{text-transform:none;letter-spacing:0}.cal{border-collapse:separate;border-spacing:3px;min-width:100%}.cal th{font-size:12px;font-weight:600;white-space:nowrap;padding:4px 6px;position:sticky;top:0;background:#fff;z-index:1}
 .cal .ctn{position:sticky;left:0;background:#fff;z-index:2;text-align:left;min-width:96px;font-size:14px}.cal .ctn small{display:block;font-weight:400;color:var(--mut,#777)}
@@ -1226,6 +1226,15 @@ const I18N = {
   'Wrong PIN': ['गलत PIN', 'ತಪ್ಪು PIN', 'தவறான PIN', 'తప్పు PIN', 'चुकीचा PIN'],
 
   /* customer menu */
+  'Done': ['हो गया', 'ಮುಗಿಯಿತು', 'முடிந்தது', 'అయింది', 'झाले'],
+  'Pause': ['रोकें', 'ವಿರಾಮ', 'இடைநிறுத்து', 'ఆపు', 'थांबवा'],
+  'Start listening': ['सुनना शुरू करें', 'ಕೇಳಲು ಶುರು ಮಾಡಿ', 'கேட்கத் தொடங்கு', 'వినడం మొదలుపెట్టు', 'ऐकायला सुरू करा'],
+  'Add': ['जोड़ें', 'ಸೇರಿಸಿ', 'சேர்', 'జోడించు', 'जोडा'],
+  'Undo': ['वापस लें', 'ರದ್ದು', 'திரும்பப் பெறு', 'వెనక్కి', 'परत घ्या'],
+  'Not found on the menu': ['मेन्यू में नहीं मिला', 'ಮೆನುವಿನಲ್ಲಿ ಸಿಗಲಿಲ್ಲ', 'மெனுவில் இல்லை', 'మెనూలో లేదు', 'मेनूमध्ये सापडले नाही'],
+  'Your items will appear here.': ['आपके आइटम यहाँ दिखेंगे।', 'ನಿಮ್ಮ ಐಟಂಗಳು ಇಲ್ಲಿ ಕಾಣುತ್ತವೆ.', 'உங்கள் பொருட்கள் இங்கே தெரியும்.', 'మీ ఐటమ్‌లు ఇక్కడ కనిపిస్తాయి.', 'तुमचे पदार्थ इथे दिसतील.'],
+  'Or type: 2 masala dosa, 1 coffee': ['या लिखें: 2 मसाला डोसा, 1 कॉफ़ी', 'ಅಥವಾ ಟೈಪ್ ಮಾಡಿ: 2 ಮಸಾಲೆ ದೋಸೆ, 1 ಕಾಫಿ', 'அல்லது தட்டச்சு: 2 மசாலா தோசை, 1 காபி', 'లేదా టైప్ చేయండి: 2 మసాలా దోసె, 1 కాఫీ', 'किंवा लिहा: 2 मसाला डोसा, 1 कॉफी'],
+  'Keep speaking your order. Every item you say goes into your cart. Tap Done when you have finished.': ['ऑर्डर बोलते रहें। हर आइटम अपने आप कार्ट में जुड़ता जाएगा। पूरा होने पर हो गया दबाएँ।', 'ಆರ್ಡರ್ ಹೇಳುತ್ತಾ ಇರಿ. ಪ್ರತಿ ಐಟಂ ಕಾರ್ಟ್‌ಗೆ ಸೇರುತ್ತದೆ. ಮುಗಿದ ಮೇಲೆ ಮುಗಿಯಿತು ಒತ್ತಿ.', 'ஆர்டரைச் சொல்லிக்கொண்டே இருங்கள். ஒவ்வொன்றும் கார்ட்டில் சேரும். முடிந்ததும் முடிந்தது அழுத்துங்கள்.', 'ఆర్డర్ చెబుతూ ఉండండి. ప్రతి ఐటమ్ కార్ట్‌లో చేరుతుంది. అయిపోయాక అయింది నొక్కండి.', 'ऑर्डर सांगत राहा. प्रत्येक पदार्थ कार्टमध्ये जाईल. झाल्यावर झाले दाबा.'],
   'Order by voice': ['बोलकर ऑर्डर करें', 'ಮಾತನಾಡಿ ಆರ್ಡರ್ ಮಾಡಿ', 'பேசி ஆர்டர் செய்யுங்கள்', 'మాట్లాడి ఆర్డర్ చేయండి', 'बोलून ऑर्डर करा'],
   'Tap and speak': ['दबाएँ और बोलें', 'ಒತ್ತಿ ಮಾತನಾಡಿ', 'அழுத்திப் பேசுங்கள்', 'నొక్కి మాట్లాడండి', 'दाबा आणि बोला'],
   'Stop': ['रोकें', 'ನಿಲ್ಲಿಸಿ', 'நிறுத்து', 'ఆపు', 'थांबवा'],
@@ -1685,7 +1694,8 @@ const logoHtml = t => safeSrc(t.logo) ? `<img src="${esc(safeSrc(t.logo))}" alt=
 /* ---------- UI helpers ---------- */
 let tT; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tT); tT = setTimeout(() => t.classList.remove('on'), 3200); }
 function openModal(h, wide) { const m = $('#modal'); m.innerHTML = `<div class="sheet ${wide ? 'wide' : ''}" role="dialog" aria-modal="true" style="${shop ? brandVars(shop) : ''}">${h}</div>`; m.hidden = false; const f = $('input:not([type=file]):not([type=checkbox]),button', m); f && f.focus({ preventScroll: true }); }
-function closeModal() { $('#modal').hidden = true; $('#modal').innerHTML = ''; chooseCb = null; edit = null; slideEdit = null; if (dirty) render(); }
+function vcHalt() { try { if (typeof vc !== 'undefined' && (vc.want || vc.on)) vcStop(); } catch (e) {} }
+function closeModal() { vcHalt(); try { if (typeof fcam !== 'undefined' && fcam.stream) camStop(); } catch (e) {} $('#modal').hidden = true; $('#modal').innerHTML = ''; chooseCb = null; edit = null; slideEdit = null; if (dirty) render(); }
 function copy(text) { (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => toast('Copied'), () => { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); toast('Copied'); } catch (e) { toast('Select and copy the text'); } ta.remove(); }); }
 async function saveFile(filename, data, fallbackText) {
   if (downloads) { try { await downloads.save({ filename, data }); toast('Saved ' + filename); return; } catch (e) { if (e && e.code === 'declined') return; } }
@@ -2445,6 +2455,118 @@ function vReports() {
 
 /* ----- subscription, settings ----- */
 /* ---------- module pages ---------- */
+/* ---------- Batch L: face check-in for staff attendance ---------- */
+const FACE_CDN = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/';
+let faceP = null, fcam = { stream: null, mode: '', sid: '', op: '', busy: false, msg: '' }, attFace = { m: '', l: [], at: 0 };
+const faCfg = () => ({ on: false, thr: 0.5, reg: {}, ...((shop && shop.faceAtt) || {}) });
+function loadFace() {
+  if (faceP) return faceP;
+  faceP = (async () => {
+    if (!window.faceapi) await new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = FACE_CDN + 'dist/face-api.js'; sc.onload = res; sc.onerror = () => rej(new Error('Could not load face check. Check the internet connection.')); document.head.appendChild(sc); });
+    const F = window.faceapi; if (!F) throw new Error('Face check is not available on this device');
+    if (!F.__stReady) { const M = FACE_CDN + 'model'; await Promise.all([F.nets.tinyFaceDetector.loadFromUri(M), F.nets.faceLandmark68Net.loadFromUri(M), F.nets.faceRecognitionNet.loadFromUri(M)]); F.__stReady = true; }
+    return F;
+  })(); faceP.catch(() => { faceP = null; }); return faceP;
+}
+function camSheet() {
+  const T = shop.staff || [], m = T.find(x => x.id === fcam.sid) || { name: '' }, enrol = fcam.mode === 'enrol';
+  return `<div class="row"><h3 style="margin:0;font-size:20px;flex:1">${enrol ? '📷 Register face · ' + esc(m.name) : (fcam.op === 'in' ? '📷 Check in · ' : '📷 Check out · ') + esc(m.name)}</h3><button class="sm" data-act="camclose">✕</button></div>
+  <div class="camwrap"><video id="cam-v" autoplay playsinline muted></video><div class="camoval"></div></div>
+  <p class="small ${fcam.msg && /not|No |did not|could/i.test(fcam.msg) ? 'up' : 'mute'}" id="cam-msg" style="margin:0">${esc(fcam.msg || (enrol ? 'Face the camera in good light, no cap or mask. Tap Capture.' : 'Look at the camera and tap Capture.'))}</p>
+  ${enrol ? `<label class="row small" style="gap:6px"><input type="checkbox" id="cam-ok"> ${esc(m.name)} agreed to use their face photo for attendance at ${esc(shop.name)}.</label>` : ''}
+  <div class="row"><button class="acc big" data-act="camshot" ${fcam.busy ? 'disabled' : ''}>${fcam.busy ? 'Checking…' : '📸 Capture'}</button>${enrol && (faCfg().reg || {})[fcam.sid] ? '<button class="ghost" data-act="facedel">Remove registered face</button>' : ''}</div>`;
+}
+async function camOpen(mode, sid, op) {
+  fcam = { stream: null, mode, sid, op: op || '', busy: false, msg: '' }; openModal(camSheet());
+  loadFace().catch(e => { fcam.msg = e.message; const el = $('#cam-msg'); if (el) el.textContent = e.message; });
+  try { fcam.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false }); const v = $('#cam-v'); if (v) { v.srcObject = fcam.stream; try { await v.play(); } catch (e) {} } else camStop(); }
+  catch (e) { fcam.msg = e && e.name === 'NotAllowedError' ? 'Allow the camera for this site to use face check-in' : 'No camera found on this device'; const el = $('#cam-msg'); if (el) el.textContent = fcam.msg; }
+}
+function camStop() { try { (fcam.stream ? fcam.stream.getTracks() : []).forEach(t => t.stop()); } catch (e) {} fcam.stream = null; }
+async function camShot() {
+  const v = $('#cam-v'); if (!v || !v.videoWidth) return toast('Camera is not ready yet');
+  if (fcam.mode === 'enrol' && !($('#cam-ok') || {}).checked) return toast('Tick that the staff member agreed first');
+  fcam.busy = true; const btn = $('[data-act=camshot]'); if (btn) { btn.disabled = true; btn.textContent = 'Checking…'; }
+  const say = t => { fcam.msg = t; const el = $('#cam-msg'); if (el) el.textContent = t; };
+  try {
+    const F = await loadFace(), cv = document.createElement('canvas'), w = 360, h = Math.round(v.videoHeight * w / v.videoWidth); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(v, 0, 0, w, h);
+    const r = await F.detectSingleFace(cv, new F.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.5 })).withFaceLandmarks().withFaceDescriptor();
+    if (!r || !r.descriptor) { say('No face found. Look straight at the camera in good light.'); return; }
+    const d = Array.from(r.descriptor).map(x => Math.round(x * 1e4) / 1e4), photo = cv.toDataURL('image/jpeg', 0.7);
+    if (fcam.mode === 'enrol') { const o = await api('faceset', { tid: shop.uid, sid: fcam.sid, d, photo, consent: 1 }); const s2 = clone(shop); s2.faceAtt = { ...faCfg(), reg: Object.fromEntries((o.reg || []).map(k => [k, Date.now()])) }; shop.faceAtt = s2.faceAtt; camStop(); closeModal(); toast('Face registered'); render(); }
+    else { const ss = staffSess(); await api('attend', me.staff ? { op: fcam.op, face: { d }, photo, self: 1 } : { tid: shop.uid, sid: fcam.sid, op: fcam.op, face: { d }, photo, self: 1 }); camStop(); closeModal(); toast((fcam.op === 'in' ? '✅ Face matched · checked in ' : '✅ Face matched · checked out ') + tm(Date.now())); render(); }
+  } catch (e) { say(e.message || String(e)); }
+  finally { fcam.busy = false; const b2 = $('[data-act=camshot]'); if (b2) { b2.disabled = false; b2.textContent = '📸 Capture'; } }
+}
+async function loadAttFace(m) { if (attFace.m === m && Date.now() - attFace.at < 4000) return; attFace = { m, l: attFace.m === m ? attFace.l : [], at: Date.now() }; try { const s = await db.doc('tenants/' + shop.uid + '/attface/' + m).get(); attFace.l = s.exists ? (clone(s.data()).l || []) : []; render(); } catch (e) {} }
+function faceCard() {
+  if (!attEdit()) return ''; const F = faCfg(), T = shop.staff || [], n = T.filter(m => F.reg[m.id]).length;
+  return `<div class="card" style="display:grid;gap:8px;margin-bottom:14px"><div class="row"><b style="flex:1">📷 Face check-in</b><label class="row small" style="gap:6px"><input type="checkbox" data-act="faceon" ${F.on ? 'checked' : ''}> On</label></div>
+  <p class="mute small" style="margin:0">Step 1: register each staff member's face once (tap <b>Register face</b> below). Step 2: switch this on. Then staff check in and out by taking a photo; it must match their registered face. Each check-in photo is kept here so you can see who came. ${n}/${T.length} staff registered.</p>
+  ${F.on ? `<label class="row small" style="gap:6px">Match level <select id="face-thr" style="width:auto"><option value="0.45" ${F.thr <= 0.45 ? 'selected' : ''}>Strict</option><option value="0.5" ${F.thr > 0.45 && F.thr < 0.55 ? 'selected' : ''}>Normal</option><option value="0.55" ${F.thr >= 0.55 ? 'selected' : ''}>Relaxed (phones with weak cameras)</option></select></label>` : ''}
+  <p class="mute small" style="margin:0">Face photos are used only for attendance in this shop. Get each person's agreement before registering. A printed photo of someone could still fool the camera, so check the daily photos now and then.</p></div>`;
+}
+const faceBtn = m => { if (!attEdit()) return ''; const r = faCfg().reg[m.id]; return `<button class="sm ${r ? '' : 'acc'}" data-act="faceenrol" data-sid="${esc(m.id)}">${r ? '✓ Face registered · redo' : '📷 Register face'}</button>`; };
+function facePics(m, d) { const L = attFace.l.filter(x => x.sid === m.id && isoDay(x.at) === d); return L.length ? `<span class="row" style="gap:4px">${L.map(x => `<a href="files/${esc(x.img)}" target="_blank" rel="noopener" title="${esc(tm(x.at))} · ${x.ok ? 'matched' : 'NOT matched'}"><img src="files/${esc(x.img)}" alt="" class="fthumb ${x.ok ? '' : 'bad'}"></a>`).join('')}</span>` : ''; }
+const L_ACTS = ['faceenrol', 'facedel', 'faceon', 'facethr', 'camshot', 'camclose'];
+async function lAct(a, b) {
+  if (a === 'faceenrol') camOpen('enrol', b.dataset.sid);
+  else if (a === 'camshot') await camShot();
+  else if (a === 'camclose') { camStop(); closeModal(); }
+  else if (a === 'facedel') { if (!confirm('Remove this registered face?')) return; try { const o = await api('faceset', { tid: shop.uid, sid: fcam.sid, op: 'del' }); shop.faceAtt = { ...faCfg(), reg: Object.fromEntries((o.reg || []).map(k => [k, Date.now()])) }; camStop(); closeModal(); toast('Removed'); render(); } catch (e) { toast(e.message); } }
+  else if (a === 'faceon') { const F = faCfg(), n = (shop.staff || []).filter(m => F.reg[m.id]).length; if (b.checked && !n) { b.checked = false; return toast('Register at least one staff face first'); } const s2 = clone(shop); s2.faceAtt = { ...F, on: b.checked }; await saveShop(s2); toast(b.checked ? 'Face check-in is on' : 'Face check-in is off'); render(); }
+}
+document.addEventListener('change', async e => { const t = e.target; if (t && t.id === 'face-thr' && shop && ownsT(shop.uid)) { const s2 = clone(shop); s2.faceAtt = { ...faCfg(), thr: +t.value }; await saveShop(s2); toast('Saved'); } });
+/* ---------- Batch K: continuous voice ordering (customer menu + billing counter) ---------- */
+let vc = { mode: 'cust', lang: 'en', on: false, want: false, rec: null, heard: '', q: [], busy: false, log: [] };
+const vcSR = () => window.SpeechRecognition || window.webkitSpeechRecognition;
+function vcOpen(mode) {
+  const lg = mode === 'counter' ? staffLang() : (CV_LANGS.some(x => x[0] === LNG) ? LNG : 'en');
+  vc = { mode, lang: LS.get('st_vlang_' + mode) || lg, on: false, want: false, rec: null, heard: '', q: [], busy: false, log: [] };
+  openModal(vcSheet()); if (vcSR()) vcStart();
+}
+function vcSheet() {
+  const SR = vcSR(), cust = vc.mode === 'cust', n = vc.log.reduce((a, x) => a + x.add.reduce((b, y) => b + y.qty, 0), 0);
+  return `<div class="row"><h3 style="margin:0;font-size:20px;flex:1">🎤 ${esc(tt(cust ? 'Order by voice' : 'Speak the order'))}</h3><button class="acc" data-act="vcdone">✓ ${esc(tt('Done'))}${n ? ' · ' + n : ''}</button></div>
+  <p class="mute small" style="margin:0">${esc(tt(cust ? 'Keep speaking your order. Every item you say goes into your cart. Tap Done when you have finished.' : 'Keep speaking. Every item goes straight into the bill. Tap Done when you have finished.'))}</p>
+  <div class="row"><select id="vc-lang" aria-label="Language">${CV_LANGS.map(([k, nm]) => `<option value="${k}" ${vc.lang === k ? 'selected' : ''}>${nm}</option>`).join('')}</select>${SR ? `<button class="${vc.on ? 'bad' : 'acc'} cvmic" data-act="vcmic">${vc.on ? '⏸ ' + esc(tt('Pause')) : '🎤 ' + esc(tt('Start listening'))}</button>` : `<span class="mute small">${esc(tt('Voice is not supported in this browser. Type your order below.'))}</span>`}</div>
+  ${vc.on ? `<div class="cvwave"><span></span><span></span><span></span><span></span><span></span> ${esc(vc.heard || tt('Listening…'))}</div>` : ''}${vc.busy ? `<div class="mute small">${esc(tt('Understanding…'))}</div>` : ''}
+  <div class="row"><input id="vc-text" placeholder="${esc(tt('Or type: 2 masala dosa, 1 coffee'))}" style="flex:1 1 200px"><button data-act="vctype">${esc(tt('Add'))}</button></div>
+  <div class="vclog">${vc.log.slice().reverse().map((x, k) => `<div class="vcl ${x.add.length ? '' : 'miss'}"><span class="mute small">“${esc(x.text)}”</span>${x.add.length ? `<b>${x.add.map(y => `${y.qty} × ${esc(y.name)}`).join(', ')}</b>${k === 0 ? ` <button class="sm ghost" data-act="vcundo">↶ ${esc(tt('Undo'))}</button>` : ''}` : `<span class="small">${esc(tt('Not found on the menu'))}</span>`}</div>`).join('') || `<div class="mute small">${esc(tt(cust ? 'Your items will appear here.' : 'Items will appear here.'))}</div>`}</div>`;
+}
+const vcRe = () => { const s = $('.sheet'); if (s && $('#vc-text')) { const v = $('#vc-text').value, f = document.activeElement && document.activeElement.id === 'vc-text'; s.innerHTML = vcSheet(); const n = $('#vc-text'); if (n) { n.value = v; if (f) n.focus(); } } };
+function vcStart() {
+  const SR = vcSR(); if (!SR || vc.on) return; vc.want = true; const r = new SR(); vc.rec = r; r.lang = CV_SR[vc.lang] || 'en-IN'; r.continuous = true; r.interimResults = true;
+  r.onresult = ev => { let interim = ''; for (let k = ev.resultIndex; k < ev.results.length; k++) { const x = ev.results[k], s = String(x[0].transcript || '').trim(); if (!s) continue; if (x.isFinal) { vc.q.push(s); interim = ''; } else interim += ' ' + s; } vc.heard = interim.trim(); vcPump(); const w = $('.cvwave'); if (w) w.lastChild.textContent = ' ' + (vc.heard || tt('Listening…')); };
+  r.onerror = ev => { if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') { vc.want = false; toast(tt('Allow the microphone for this site to order by voice')); } else if (ev.error === 'audio-capture') { vc.want = false; toast(tt('No microphone found')); } };
+  r.onend = () => { vc.on = false; vc.rec = null; vc.heard = ''; if (vc.want && $('#vc-text')) setTimeout(() => { if (vc.want && !vc.on && $('#vc-text')) vcStart(); }, 250); else vcRe(); };
+  try { r.start(); vc.on = true; } catch (e) { vc.on = false; } vcRe();
+}
+function vcStop() { vc.want = false; if (vc.rec) { try { vc.rec.stop(); } catch (e) {} } vc.on = false; }
+async function vcPump() {
+  if (vc.busy) return; vc.busy = true;
+  try { while (vc.q.length) { const text = vc.q.shift(); await vcTake(text); vcRe(); } } finally { vc.busy = false; vcRe(); }
+}
+async function vcTake(text) {
+  const cust = vc.mode === 'cust', ok = i => i && isAvail(i) && (!cust || typeof servedNow !== 'function' || servedNow(i));
+  const P = parseVoice(text); let got = P.got.filter(x => ok(x.i)).map(x => ({ i: x.i, q: isW(x.i) ? 1 : x.qty, g: x.g || 0, v: '' }));
+  const junk = P.miss.filter(w => w.length > 2 && !/^(and|please|give|want|need|me|i|us|the|with|also|one|more|aur|bhi|ಮತ್ತು|और|மற்றும்|కూడా|आणि)$/i.test(w));
+  if (!got.length || junk.length) { try { const r = await api('voicemenu', { tid: shop.uid, text, lang: vc.lang }); const S = (r.items || []).map(x => ({ i: shop.items.find(z => z.id === x.id), q: x.q, v: x.v, g: 0 })).filter(x => ok(x.i)); if (S.length) got = S; } catch (e) { if (!got.length && !/not switched on/.test(e.message || '')) toast(e.message); } }
+  const add = [];
+  for (const x of got) { const i = x.i, vn = i.model === 'variants' ? (x.v || ((i.variants || [])[0] || {}).n) : null, l = mkLine(i, vn, isW(i) ? (x.g || Math.round((x.q || 1) * 1000)) : 0); if (!l) continue; l.qty = isW(i) ? 1 : Math.max(1, Math.min(cust ? 50 : 99, x.q || 1)); const C = cust ? menuCart : counterCart, f = C.find(y => y.key === l.key); if (f) f.qty += l.qty; else C.push(l); add.push({ key: l.key, qty: l.qty, name: i.name + (vn ? ' (' + vn + ')' : isW(i) ? ' ' + wl(l.grams || x.g) : '') }); }
+  vc.log.push({ text: text.slice(0, 80), add }); vc.log = vc.log.slice(-30);
+  if (add.length) { if (cust) { saveCart(); const bar = $('[data-act=opencart]'); if (!bar) render(); else { try { render(); } catch (e) {} } } else if ($('#caside')) $('#caside').innerHTML = caside(); }
+}
+function vcUndo() { const x = vc.log[vc.log.length - 1]; if (!x || !x.add.length) return; const C = vc.mode === 'cust' ? menuCart : counterCart; for (const a of x.add) { const k = C.findIndex(y => y.key === a.key); if (k < 0) continue; C[k].qty -= a.qty; if (C[k].qty <= 0) C.splice(k, 1); } x.add = []; x.text += ' (undone)'; if (vc.mode === 'cust') { saveCart(); render(); } else if ($('#caside')) $('#caside').innerHTML = caside(); vcRe(); }
+const K_ACTS = ['vcmic', 'vcdone', 'vctype', 'vcundo'];
+async function kAct(a) {
+  if (a === 'vcmic') { if (vc.on || vc.want) { vcStop(); vcRe(); } else vcStart(); }
+  else if (a === 'vctype') { const el = $('#vc-text'), v = ((el || {}).value || '').trim(); if (!v) return; el.value = ''; vc.q.push(v); await vcPump(); }
+  else if (a === 'vcundo') vcUndo();
+  else if (a === 'vcdone') { vcStop(); const cust = vc.mode === 'cust', n = vc.log.reduce((s, x) => s + x.add.length, 0); closeModal(); if (cust) { render(); if (menuCart.length) openModal(cartSheet()); } else { $('#caside') ? ($('#caside').innerHTML = caside()) : render(); } if (n) toast(tt(cust ? 'Added to cart. Check and place your order.' : 'Items added to the bill')); }
+}
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'vc-text') { e.preventDefault(); kAct('vctype'); } });
+document.addEventListener('change', e => { if (e.target && e.target.id === 'vc-lang') { vc.lang = e.target.value; LS.set('st_vlang_' + vc.mode, vc.lang); if (vc.on || vc.want) { vcStop(); setTimeout(vcStart, 300); } } });
 /* ---------- Batch J: combined menu (hubs), customer voice ordering, pay after serving ---------- */
 const HUBS = {
   online: [['website', 'Online ordering'], ['kiosk', 'Self-order kiosk'], ['tokens', 'Order status screen'], ['platforms', 'Swiggy & Zomato']],
@@ -2512,7 +2634,7 @@ function cvMic() {
 }
 const J_ACTS = ['cvopen', 'cvmic', 'cvgo', 'cvq', 'cvadd'];
 async function jAct(a, b) {
-  if (a === 'cvopen') { cv = { lang: cv.lang || (CV_LANGS.some(x => x[0] === LNG) ? LNG : 'en'), text: '', on: false, rec: null, busy: false, got: null }; openModal(cvSheet()); }
+  if (a === 'cvopen') vcOpen('cust');
   else if (a === 'cvmic') cvMic();
   else if (a === 'cvgo') { cv.text = (($('#cv-text') || {}).value || '').trim(); cv.lang = ($('#cv-lang') || {}).value || cv.lang; await cvFind(); }
   else if (a === 'cvq') { const x = (cv.got || [])[+b.dataset.k]; if (!x) return; x.q += +b.dataset.d; if (x.q < 1) cv.got.splice(+b.dataset.k, 1); cvRe(); }
@@ -2967,7 +3089,7 @@ const KGW = /^(kg|kgs|kilo|kilos|किलो|ಕೆಜಿ|ಕಿಲೋ|கி�
 const vnorm = s => String(s || '').toLowerCase().replace(/[०-९]/g, d => '०१२३४५६७८९'.indexOf(d)).replace(/[೦-೯]/g, d => '೦೧೨೩೪೫೬೭೮೯'.indexOf(d)).replace(/[௦-௯]/g, d => '௦௧௨௩௪௫௬௭௮௯'.indexOf(d)).replace(/(\d)\s*(kg|g)\b/g, '$1 $2').replace(/[^\p{L}\p{M}\d. ]+/gu, ' ').replace(/\s+/g, ' ').trim();
 function lev(a, b) { if (Math.abs(a.length - b.length) > 2) return 9; const m = Array.from({ length: b.length + 1 }, (_, k) => k); for (let i = 1; i <= a.length; i++) { let p = m[0]; m[0] = i; for (let j = 1; j <= b.length; j++) { const t = m[j]; m[j] = Math.min(m[j] + 1, m[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = t; } } return m[b.length]; }
 const tokEq = (a, b) => a === b || (a.length >= 4 && b.length >= 4 && lev(a, b) <= (b.length >= 7 ? 2 : 1)) || (a.length >= 3 && b.length >= 3 && (a + 's' === b || b + 's' === a));
-function vNames() { const out = []; for (const i of shop.items) { if (!i.avail) continue; const set = new Set([i.name]); for (const lg of ['kn', 'hi', 'ta']) { const own = shop.tr && shop.tr[lg] && shop.tr[lg][i.name]; if (own) set.add(own); const m = menuTr(i.name, lg); if (m) set.add(m); } for (const n of set) { const t = vnorm(n).split(' ').filter(Boolean); if (t.length) out.push({ i, t }); } } return out.sort((a, b) => b.t.length - a.t.length); }
+function vNames() { const out = []; for (const i of shop.items) { if (!i.avail) continue; const set = new Set([i.name, i.name.replace(/&/g, ' and ')]); for (const lg of ['kn', 'hi', 'ta']) { const own = shop.tr && shop.tr[lg] && shop.tr[lg][i.name]; if (own) set.add(own); const m = menuTr(i.name, lg); if (m) set.add(m); } for (const n of set) { const t = vnorm(n).split(' ').filter(Boolean); if (t.length) out.push({ i, t }); } } return out.sort((a, b) => b.t.length - a.t.length); }
 function parseVoice(text) {
   const W = vnorm(text).split(' ').filter(Boolean), N = vNames(), got = [], miss = []; let qty = null, k = 0;
   const num = w => /^\d+(\.\d+)?$/.test(w) ? parseFloat(w) : NUMW[w];
@@ -3014,7 +3136,7 @@ async function aiAct(a, b) {
   if (a === 'ask' || a === 'askq') { const q = a === 'askq' ? b.dataset.q : (($('#ask-q') || {}).value || '').trim(); if (q.length < 3) return toast('Type a question'); askBusy = true; askOut = ''; render(); try { const r = await api('ask', { tid: shop.uid, q, lang: staffLang() }); askOut = String(r.answer || 'No answer').replace(/^\s*(❓|Q:|Question:).*\n/i, ''); } catch (e) { toast(e.message); } finally { askBusy = false; render(); } }
   else if (a === 'tipset') openModal(tipSheet());
   else if (a === 'tipsave') { const v = k => (($('#' + k) || {}).value || '').trim(), to = v('tp-to'); if (to && !waNum(to)) return toast('Check the WhatsApp number'); const s2 = clone(shop); s2.aiTips = { on: $('#tp-on').checked, lang: v('tp-lang') || 'en', wa: $('#tp-wa').checked, ask: $('#tp-ask').checked, to: to.replace(/[^\d+]/g, '').slice(0, 16) }; await saveShop(s2); closeModal(); toast(s2.aiTips.on ? 'Morning tips switched on' : 'Saved'); render(); }
-  else if (a === 'voice') { vState.text = ''; vState.lang = staffLang(); openModal(voiceSheet()); }
+  else if (a === 'voice') vcOpen('counter');
   else if (a === 'vmic') voiceMic();
   else if (a === 'vadd') voiceAdd();
   else if (a === 'wahooksave') { const vt = (($('#wa-vt') || {}).value || '').trim(), as = (($('#wa-as') || {}).value || '').trim(); if (!vt && !as) return toast('Type the verify token and paste the App secret'); b.disabled = true; try { bvInfo = await api('secret', { scope: 'platform', d: { ...(vt ? { waVerify: vt } : {}), ...(as ? { waAppSecret: as } : {}) } }); toast(bvInfo.waHook ? 'WhatsApp questions connected' : 'Saved. Add the missing part to finish.'); render(); } catch (e) { toast(e.message); } finally { b.disabled = false; } }
@@ -3513,15 +3635,15 @@ const attEdit = () => !staffDev() && !me.staff && ownsT(shop.uid);
 function vAttend() {
   const T = shop.staff || [], D = attData(), cur = D.m === monthKey(), ed = attEdit(), lm = monthKey(new Date(new Date(monthKey() + '-01T00:00:00').getTime() - 864e5).getTime());
   if (!T.length) return `<h1>Attendance</h1><div class="card"><p style="margin:0">Add your staff first on <a href="#team">Staff logins</a>. Each person then checks in and out from their staff login.</p></div>`;
-  const today = isoDay(), ST = (att.s || {});
-  return `<div class="row" style="margin-bottom:4px"><h1 style="margin:0">Attendance</h1><span class="spacer"></span><button class="acc" data-act="attxlsx">Download Excel</button></div><p class="sub">Staff tap <b>Check in</b> and <b>Check out</b> at the top of their staff login. ${ed ? 'You can mark them here too and correct any day.' : ''}</p>
-  ${cur ? `<h2>Today</h2><div class="card scroll"><table><thead><tr><th>Staff</th><th>Status</th><th class="r">Hours today</th>${ed ? '<th></th>' : ''}</tr></thead><tbody>${T.map(m => { const sh = (ST[m.id] || {})[today] || [], op = attOpen(m.id), ms = sh.reduce((a, z) => a + (z[1] || Date.now()) - z[0], 0); return `<tr><td><b>${esc(m.name)}</b></td><td>${op ? `<span class="pill ok">In since ${esc(tm(op[0]))}</span>` : sh.length ? `<span class="pill">Out at ${esc(tm(sh[sh.length - 1][1]))}</span>` : '<span class="mute">Not in</span>'}</td><td class="r nw">${sh.length ? hrs(ms) : ''}</td>${ed ? `<td class="r"><button class="sm ${op ? '' : 'acc'}" data-act="attmark" data-sid="${esc(m.id)}" data-op="${op ? 'out' : 'in'}">${op ? 'Check out' : 'Check in'}</button></td>` : ''}</tr>`; }).join('')}</tbody></table></div>` : ''}
+  const today = isoDay(), ST = (att.s || {}); if (attEdit() && faCfg().on || Object.keys(faCfg().reg).length) loadAttFace(D.m);
+  return `<div class="row" style="margin-bottom:4px"><h1 style="margin:0">Attendance</h1><span class="spacer"></span><button class="acc" data-act="attxlsx">Download Excel</button></div><p class="sub">Staff tap <b>Check in</b> and <b>Check out</b> at the top of their staff login${faCfg().on ? ' and take a photo that must match their registered face' : ''}. ${ed ? 'You can mark them here too and correct any day.' : ''}</p>${faceCard()}
+  ${cur ? `<h2>Today</h2><div class="card scroll"><table><thead><tr><th>Staff</th><th>Status</th><th class="r">Hours today</th>${ed ? '<th></th>' : ''}</tr></thead><tbody>${T.map(m => { const sh = (ST[m.id] || {})[today] || [], op = attOpen(m.id), ms = sh.reduce((a, z) => a + (z[1] || Date.now()) - z[0], 0); return `<tr><td><b>${esc(m.name)}</b>${ed ? '<div style="margin-top:4px">' + faceBtn(m) + '</div>' : ''}${facePics(m, today)}</td><td>${op ? `<span class="pill ok">In since ${esc(tm(op[0]))}</span>` : sh.length ? `<span class="pill">Out at ${esc(tm(sh[sh.length - 1][1]))}</span>` : '<span class="mute">Not in</span>'}</td><td class="r nw">${sh.length ? hrs(ms) : ''}</td>${ed ? `<td class="r"><button class="sm ${op ? '' : 'acc'}" data-act="attmark" data-sid="${esc(m.id)}" data-op="${op ? 'out' : 'in'}">${op ? 'Check out' : 'Check in'}</button></td>` : ''}</tr>`; }).join('')}</tbody></table></div>` : ''}
   <h2>Month</h2><div class="chips"><button class="chip ${cur ? 'on' : ''}" data-act="attmonth" data-m="${monthKey()}">This month</button><button class="chip ${D.m === lm ? 'on' : ''}" data-act="attmonth" data-m="${lm}">Last month</button><input id="att-month" type="month" value="${esc(D.m)}" style="width:180px;min-height:38px" aria-label="Choose month"></div>
   <div class="card scroll"><table><thead><tr><th>Staff</th><th class="r">Days present</th><th class="r">Hours</th><th class="r">Average a day</th><th></th></tr></thead><tbody>${T.map(m => { const r = attSum(D, m.id); return `<tr><td><b>${esc(m.name)}</b></td><td class="r">${r.days}</td><td class="r nw">${hrs(r.ms)}</td><td class="r nw">${r.days ? hrs(r.ms / r.days) : '—'}</td><td class="r"><button class="sm" data-act="attsel" data-sid="${esc(m.id)}">${attSel === m.id ? 'Hide days' : 'Days'}</button></td></tr>${attSel === m.id ? `<tr><td colspan="5" style="background:var(--soft,#fafafa)">${attDays(D, m)}</td></tr>` : ''}`; }).join('')}</tbody></table></div>${payrollHtml(D)}`;
 }
 function attDays(D, m) {
   const E = Object.entries((D.s || {})[m.id] || {}).filter(([, sh]) => sh.length).sort((a, b) => b[0].localeCompare(a[0])), ed = attEdit();
-  return `<div style="display:grid;gap:6px">${E.map(([d, sh]) => `<div class="row" style="gap:10px;border-bottom:1px solid var(--line);padding:4px 0"><span class="nw" style="width:120px">${esc(dtIso(d))}</span><span class="small" style="flex:1 1 160px">${sh.map(z => esc(tm(z[0])) + ' – ' + (z[1] ? esc(tm(z[1])) : '<i>still in</i>')).join(', ')}</span><span class="nw small">${hrs(sh.reduce((a, z) => a + ((z[1] || (d === isoDay() ? Date.now() : z[0])) - z[0]), 0))}</span>${ed ? `<button class="sm ghost" data-act="attedit" data-sid="${esc(m.id)}" data-d="${esc(d)}">Edit</button>` : ''}</div>`).join('') || '<span class="mute small">No days recorded this month.</span>'}${ed ? `<div><button class="sm" data-act="attedit" data-sid="${esc(m.id)}" data-d="">+ Add a day</button></div>` : ''}</div>`;
+  return `<div style="display:grid;gap:6px">${E.map(([d, sh]) => `<div class="row" style="gap:10px;border-bottom:1px solid var(--line);padding:4px 0"><span class="nw" style="width:120px">${esc(dtIso(d))}</span>${facePics(m, d)}<span class="small" style="flex:1 1 160px">${sh.map(z => esc(tm(z[0])) + ' – ' + (z[1] ? esc(tm(z[1])) : '<i>still in</i>')).join(', ')}</span><span class="nw small">${hrs(sh.reduce((a, z) => a + ((z[1] || (d === isoDay() ? Date.now() : z[0])) - z[0]), 0))}</span>${ed ? `<button class="sm ghost" data-act="attedit" data-sid="${esc(m.id)}" data-d="${esc(d)}">Edit</button>` : ''}</div>`).join('') || '<span class="mute small">No days recorded this month.</span>'}${ed ? `<div><button class="sm" data-act="attedit" data-sid="${esc(m.id)}" data-d="">+ Add a day</button></div>` : ''}</div>`;
 }
 function attSheet(sid, d) {
   const m = (shop.staff || []).find(x => x.id === sid) || { name: '' }, D = attData(), sh = d ? (((D.s || {})[sid] || {})[d] || []) : [], z = sh[0] || [], hm = t => t ? new Date(t).toTimeString().slice(0, 5) : '';
@@ -3718,7 +3840,7 @@ function vStaffLogin(remote) {
 }
 function staffShell(inner) {
   const ss = staffSess(), r = ROLES[ss.role] || ROLES.manager;
-  return `<div style="${brandVars(shop)}"><header class="shd"><div class="row" style="gap:10px">${logoHtml(shop)}<b>${esc(shop.name)}</b></div><span class="spacer"></span><b>${esc(ss.name)}</b>${has('attendance') ? (attOpen(ss.id) ? `<span class="mute small nw">In since ${esc(tm(attOpen(ss.id)[0]))}</span><button class="sm" data-act="attme" data-op="out">Check out</button>` : '<button class="sm acc" data-act="attme" data-op="in">Check in</button>') : ''}<button class="sm" data-act="stout">Log out</button></header><main class="mainc" style="max-width:1400px;margin:0 auto">${permOf(ss.role).length > 1 ? `<nav class="stnav">${permOf(ss.role).map(v => `<a class="chip ${view === v || (v === 'captain' && view === 'captake') ? 'on' : ''}" href="#${v}">${esc((PERM_VIEWS.find(x => x[0] === v) || [v, v])[1])}</a>`).join('')}</nav>` : ''}${inner}</main></div>`;
+  return `<div style="${brandVars(shop)}"><header class="shd"><div class="row" style="gap:10px">${logoHtml(shop)}<b>${esc(shop.name)}</b></div><span class="spacer"></span><b>${esc(ss.name)}</b>${has('attendance') ? (attOpen(ss.id) ? `<span class="mute small nw">In since ${esc(tm(attOpen(ss.id)[0]))}</span><button class="sm" data-act="attme" data-op="out">${faCfg().on ? '📷 ' : ''}Check out</button>` : `<button class="sm acc" data-act="attme" data-op="in">${faCfg().on ? '📷 ' : ''}Check in</button>`) : ''}<button class="sm" data-act="stout">Log out</button></header><main class="mainc" style="max-width:1400px;margin:0 auto">${permOf(ss.role).length > 1 ? `<nav class="stnav">${permOf(ss.role).map(v => `<a class="chip ${view === v || (v === 'captain' && view === 'captake') ? 'on' : ''}" href="#${v}">${esc((PERM_VIEWS.find(x => x[0] === v) || [v, v])[1])}</a>`).join('')}</nav>` : ''}${inner}</main></div>`;
 }
 function vSettings() {
   const field = ([k, l, t]) => Array.isArray(t) ? `<label class="f">${l}<select data-set="${k}">${t.map(([v, n]) => `<option value="${v}" ${String(k === 'qrExpiry' ? qrExp() : shop[k] === true ? 1 : shop[k] === false ? 0 : shop[k]) === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>` : `<label class="f">${l}<input data-set="${k}" ${t === 'number' ? 'type="number" min="0" inputmode="decimal"' : ''} value="${esc(shop[k] ?? '')}"></label>`;
@@ -4430,6 +4552,8 @@ document.addEventListener('click', async e => {
   else if (H_ACTS.includes(a)) await hAct(a, b);
   else if (I_ACTS.includes(a)) await iAct(a, b);
   else if (J_ACTS.includes(a)) await jAct(a, b);
+  else if (K_ACTS.includes(a)) await kAct(a, b);
+  else if (L_ACTS.includes(a)) await lAct(a, b);
   else if (a === 'add' && item) choose(item, l => { if (!l) return; addLine(menuCart, l); saveCart(); closeModal(); render(); toast(item.name + ' added'); });
   else if (a === 'pickv' && chooseCb) chooseCb(b.dataset.n);
   else if (a === 'pickw' && chooseCb) chooseCb(+b.dataset.g);
@@ -4561,7 +4685,7 @@ document.addEventListener('click', async e => {
   else if (a === 'method') { cMethod = b.dataset.m; $('#caside').innerHTML = caside(); }
   else if (a === 'csrc') { cSrc = b.dataset.k || ''; if (!cSrc) cExt = ''; $('#caside').innerHTML = caside(); }
   else if (a === 'platon') { const s2 = clone(shop), k = b.dataset.k; s2.plat = { ...(s2.plat || {}) }; s2.plat[k] = { ...(s2.plat[k] || {}), on: !platCfg(k).on }; saveShop(s2); render(); }
-  else if (a === 'attme') { const ss = staffSess(); if (!ss) return; b.disabled = true; try { await api('attend', me.staff ? { op: b.dataset.op } : { tid: shop.uid, sid: ss.id, op: b.dataset.op }); toast(b.dataset.op === 'in' ? 'Checked in · ' + tm(Date.now()) : 'Checked out · ' + tm(Date.now())); } catch (e) { toast(e.message || String(e)); } finally { b.disabled = false; } }
+  else if (a === 'attme') { const ss = staffSess(); if (!ss) return; if (faCfg().on) return camOpen('punch', ss.id, b.dataset.op); b.disabled = true; try { await api('attend', me.staff ? { op: b.dataset.op } : { tid: shop.uid, sid: ss.id, op: b.dataset.op }); toast(b.dataset.op === 'in' ? 'Checked in · ' + tm(Date.now()) : 'Checked out · ' + tm(Date.now())); } catch (e) { toast(e.message || String(e)); } finally { b.disabled = false; } }
   else if (a === 'attmark') { b.disabled = true; try { await api('attend', { tid: shop.uid, sid: b.dataset.sid, op: b.dataset.op }); toast('Saved'); } catch (e) { toast(e.message || String(e)); } finally { b.disabled = false; } }
   else if (a === 'attmonth') { const m = b.dataset.m; attView = null; if (m !== monthKey()) loadAttMonth(m); else render(); }
   else if (a === 'attsel') { attSel = attSel === b.dataset.sid ? '' : b.dataset.sid; render(); }
