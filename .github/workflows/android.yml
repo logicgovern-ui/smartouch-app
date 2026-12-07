@@ -28,6 +28,11 @@ jobs:
       - name: App icon
         continue-on-error: true
         run: curl -fsSL https://governlogic.com/smartouch/icon-512.png -o icon.png && mkdir -p assets && cp icon.png assets/icon-only.png && cp icon.png assets/icon-foreground.png && npx @capacitor/assets generate --android --iconBackgroundColor '#e8590c' --splashBackgroundColor '#f9f9f9'
+      - name: Icon background
+        run: |
+          mkdir -p android/app/src/main/res/values
+          printf '<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="st_icon_bg">#e8590c</color></resources>\n' > android/app/src/main/res/values/st_icon_bg.xml
+          for f in android/app/src/main/res/mipmap-anydpi-v26/*.xml; do sed -i 's#@mipmap/ic_launcher_background#@color/st_icon_bg#g' "$f"; done
       - run: npx cap sync android
       - name: Build APK
         working-directory: apps/mobile/android
