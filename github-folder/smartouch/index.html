@@ -2478,6 +2478,14 @@ function vReports() {
 
 /* ----- subscription, settings ----- */
 /* ---------- module pages ---------- */
+/* ---- X: every store has its own AI background photos: one for the TV, one for the other screens ---- */
+const X_ACTS = ['bgnew'];
+const bgAIok = (t, n) => !!(t && t.bgAI && /^sbg[a-z0-9]{6,24}\.jpg$/.test(t.bgAI[n] || ''));
+const bgStoreKey = (t, n) => 'sbg' + h32((t && t.uid) || '') + 'x' + n + '.jpg';
+function bgPool(t, n) { const k = BG_KEY[(t && t.profile) || 'custom'] || 'custom'; if (k === 'custom') return 'files/stbgcustom1.jpg'; const i = ((parseInt(h32((t && t.uid) || ''), 36) || 0) + (n || 1)) % 2 + 1; return 'files/stbg' + k + i + '.jpg'; }
+async function xAct(a, b) {
+  if (a === 'bgnew') { b.disabled = true; const t0 = b.textContent; b.textContent = 'Making 2 photos… about 30 seconds'; try { const r = await api('bgnew', { tid: shop.uid }); const s2 = clone(shop); s2.bgAI = { 1: r.bg[1], 2: r.bg[2] }; delete s2.bgImageId; await saveShop(s2); toast('New photos for your TV and screens'); render(); } catch (e) { toast(e.message || String(e)); } finally { b.disabled = false; b.textContent = t0; } }
+}
 /* ---- W: pay before ordering (cart side panel), two-language TV, camera attendance + reports, faster loading ---- */
 var CP = {}, ATTC = {}, attRep = { k: 'day', d: '' }, tvPickShown = false, XLSXP = null, DUALN = null, DUALK = '';
 const W_ACTS = ['tvlpick', 'tvlsave', 'attrk', 'attrnav', 'attrepx', 'attcam', 'cashok'];
@@ -2786,12 +2794,12 @@ function vBilling() {
 }
 /* ---------- Batch Q: glossy photo look for menu, online ordering, kiosk, TV board and QR screens ---------- */
 const BG_KEY = { restaurant: 'restaurant', bakery_cafe: 'bakerycafe', sweet_shop: 'sweetshop', juice_icecream: 'juiceicecream', hopcoms_fruit_veg: 'hopcomsfruitveg', general_retail: 'generalretail', salon: 'salon', custom: 'custom' };
-const bgUrl = (t, n) => { const own = t && t.bgImageId && imgs[t.bgImageId] && safeSrc(imgs[t.bgImageId].src || ''); if (own) return own; const k = BG_KEY[(t && t.profile) || 'custom'] || 'custom'; return 'files/stbg' + k + (k === 'custom' ? 1 : n || 1) + '.jpg'; };
-const bgVar = (t, n) => `--bgimg:url('${bgUrl(t, n)}')`;
+const bgUrl = (t, n) => { const own = t && t.bgImageId && imgs[t.bgImageId] && safeSrc(imgs[t.bgImageId].src || ''); if (own) return own; n = n || 1; if (bgAIok(t, n)) return 'files/' + t.bgAI[n]; return bgPool(t, n); };
+const bgVar = (t, n) => { n = n || 1; const u = bgUrl(t, n), fixed = (t && t.bgImageId && imgs[t.bgImageId]) || bgAIok(t, n); return fixed || !(t && t.uid) ? `--bgimg:url('${u}')` : `--bgimg:url('files/${bgStoreKey(t, n)}') center/cover no-repeat,url('${u}')`; };
 const glossOn = t => !t || t.glossMenu !== false;
 function bgCard() {
   const own = shop.bgImageId && imgs[shop.bgImageId];
-  return `<div class="card bgcard" style="margin:0 0 16px"><div class="bgprev" style="${bgVar(shop, 1)}"><span>${esc(shop.name)}</span></div><div style="display:grid;gap:8px;flex:1 1 260px"><h3 style="margin:0">✨ Glossy photo background</h3><p class="mute small" style="margin:0">Your QR menu, online ordering page, kiosk, TV board and QR screens use a rich photo background with glass panels. ${own ? 'Using your own photo.' : 'We use a photo made for ' + esc(typeName(typeOf(shop))) + '. Upload your own shop or food photo to use it instead.'}</p><div class="row" style="gap:8px"><label class="btn sm">📷 Use my photo<input type="file" id="bg-file" accept="image/*" hidden></label>${own ? '<button class="sm ghost" data-act="bgclear">Use the standard photo</button>' : ''}<label class="row small" style="gap:6px"><input type="checkbox" data-act="glosstog" ${glossOn(shop) ? 'checked' : ''}> Glossy look on the QR menu and online ordering</label><label class="row small" style="gap:6px"><input type="checkbox" data-act="decotog" ${decoOn(shop) ? 'checked' : ''}> Pattern of ${esc(DECO_NAME[decoKind(shop)])} icons behind the TV board, QR menu, QR screens and billing counter</label></div></div></div>`;
+  return `<div class="card bgcard" style="margin:0 0 16px"><div style="display:grid;gap:8px"><div class="bgprev" style="${bgVar(shop, 1)}"><span>📺 TV</span></div><div class="bgprev" style="${bgVar(shop, 2)}"><span>📱 Other screens</span></div></div><div style="display:grid;gap:8px;flex:1 1 260px"><h3 style="margin:0">✨ Glossy photo background</h3><p class="mute small" style="margin:0">Your QR menu, online ordering page, kiosk, TV board and QR screens use a rich photo background with glass panels. ${own ? 'Using your own photo.' : 'Your store gets its own AI photos: one for the TV and a different one for the QR menu, online ordering, kiosk and other screens. Tap New AI photos for a fresh pair, or upload your own photo.'}</p><div class="row" style="gap:8px"><button class="sm acc" data-act="bgnew">🎨 New AI photos</button><label class="btn sm">📷 Use my photo<input type="file" id="bg-file" accept="image/*" hidden></label>${own ? '<button class="sm ghost" data-act="bgclear">Use the standard photo</button>' : ''}<label class="row small" style="gap:6px"><input type="checkbox" data-act="glosstog" ${glossOn(shop) ? 'checked' : ''}> Glossy look on the QR menu and online ordering</label><label class="row small" style="gap:6px"><input type="checkbox" data-act="decotog" ${decoOn(shop) ? 'checked' : ''}> Pattern of ${esc(DECO_NAME[decoKind(shop)])} icons behind the TV board, QR menu, QR screens and billing counter</label></div></div></div>`;
 }
 const Q_ACTS = ['bgclear', 'glosstog'];
 async function qAct(a, b) {
@@ -5307,6 +5315,7 @@ document.addEventListener('click', async e => {
   else if (U_ACTS.includes(a)) await uAct(a, b);
   else if (V_ACTS.includes(a)) await vAct(a, b);
   else if (W_ACTS.includes(a)) await wAct(a, b);
+  else if (X_ACTS.includes(a)) await xAct(a, b);
   else if (a === 'add' && item) choose(item, l => { if (!l) return; addLine(menuCart, l); saveCart(); closeModal(); render(); toast(item.name + ' added'); });
   else if (a === 'pickv' && chooseCb) chooseCb(b.dataset.n);
   else if (a === 'pickw' && chooseCb) chooseCb(+b.dataset.g);
