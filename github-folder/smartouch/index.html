@@ -2745,7 +2745,7 @@ const _vLockedAB = vLocked;
 vLocked = function () {
   const st = subStatus(shop, sub);
   if (abIsStaff()) return `<div class="card abend" style="text-align:center;padding:40px 22px;display:grid;gap:12px;justify-items:center"><div style="font-size:48px">⏸️</div><h2 style="margin:0">${esc(abEndTitle(st))}</h2><p class="mute" style="margin:0;max-width:460px">Please ask your store manager to renew ${esc(shop.name)}. This screen opens again by itself as soon as it is renewed. Nothing is lost.</p></div>`;
-  return `<div class="card abend" style="text-align:center;padding:40px 22px;display:grid;gap:12px;justify-items:center"><div style="font-size:48px">⏳</div><h2 style="margin:0">${esc(abEndTitle(st))}</h2><p class="mute" style="margin:0;max-width:480px">${st.k === 'expired' ? `It ended on <b>${esc(dt(st.until))}</b>. ` : ''}Renew to switch billing, orders, the TV board and the QR menu back on. Your products, bills and reports are safe.</p><div class="row" style="justify-content:center"><a class="btn acc big" href="#billing">Renew now</a>${abSupport() ? `<a class="btn" href="https://wa.me/91${abSupport()}?text=${encodeURIComponent('Please renew BillTouch for ' + shop.name)}" target="_blank" rel="noopener">💬 Ask BillTouch</a>` : ''}</div></div>`;
+  return `<div class="card abend" style="text-align:center;padding:40px 22px;display:grid;gap:12px;justify-items:center"><div style="font-size:48px">⏳</div><h2 style="margin:0">${esc(abEndTitle(st))}</h2><p class="mute" style="margin:0;max-width:480px">${st.k === 'expired' ? `It ended on <b>${esc(dt(st.until))}</b>. ` : ''}Renew to switch billing, orders, the TV board and the QR menu back on. Your products, bills and reports are safe.</p><div class="row" style="justify-content:center"><a class="btn acc big" href="#billing">Renew now</a>${abContactBtn('big')}${abSupport() ? `<a class="btn" href="https://wa.me/91${abSupport()}?text=${encodeURIComponent('Please renew BillTouch for ' + shop.name)}" target="_blank" rel="noopener">💬 WhatsApp</a>` : ''}</div></div>`;
 };
 function abRenewPop() {
   if (!shop || !shop.uid || AB_PUBLIC.includes(view) || view === 'billing' || abIsStaff() || !(typeof me !== 'undefined' && me && me.id)) return;
@@ -2754,8 +2754,36 @@ function abRenewPop() {
   else if (st.k === 'trial' && daysLeft(st.until) <= 3) { key = 'soon' + daysLeft(st.until); msg = daysLeft(st.until) <= 0 ? 'Your free trial ends today' : `Your free trial ends in ${daysLeft(st.until)} day${daysLeft(st.until) === 1 ? '' : 's'}`; }
   if (!key) return; const sk = 'st_renewpop_' + shop.uid + '_' + key + '_' + new Date().toDateString();
   try { if (sessionStorage.getItem(sk)) return; sessionStorage.setItem(sk, '1'); } catch (x) {}
-  setTimeout(() => openModal(`<div style="text-align:center;display:grid;gap:12px;justify-items:center"><div style="font-size:52px">${key === 'end' ? '⏳' : '🔔'}</div><h3 style="margin:0;font-size:22px">${esc(msg)}</h3><p class="mute" style="margin:0">${key === 'end' ? 'Billing, orders, the TV board and the QR menu are paused until you renew. You can still sign in, see reports and download bills. Nothing is lost.' : 'Subscribe now so billing, orders and your TV board keep running without a break.'}</p><b style="font-size:18px">${rs(planPriceT(planOf(), typeOf(shop)))}/month${config.gstIncl ? '' : ' + GST'}</b><a class="btn acc big" href="#billing" style="width:100%">Renew now</a><button data-act="close" style="width:100%">Later</button></div>`), 250);
+  setTimeout(() => openModal(`<div style="text-align:center;display:grid;gap:12px;justify-items:center"><div style="font-size:52px">${key === 'end' ? '⏳' : '🔔'}</div><h3 style="margin:0;font-size:22px">${esc(msg)}</h3><p class="mute" style="margin:0">${key === 'end' ? 'Billing, orders, the TV board and the QR menu are paused until you renew. You can still sign in, see reports and download bills. Nothing is lost.' : 'Subscribe now so billing, orders and your TV board keep running without a break.'}</p><b style="font-size:18px">${rs(planPriceT(planOf(), typeOf(shop)))}/month${config.gstIncl ? '' : ' + GST'}</b><a class="btn acc big" href="#billing" style="width:100%">Renew now</a><button data-abc="open" style="width:100%">📝 Contact admin</button><button data-act="close" style="width:100%">Later</button></div>`), 250);
 }
+/* contact admin: form filled in with the store's details, goes to the super admin Enquiries list */
+const abSentKey = () => 'st_renewreq_' + (shop && shop.uid);
+function abSentAt() { try { return Number(localStorage.getItem(abSentKey())) || 0; } catch (x) { return 0; } }
+function abContactBtn(cls) { const at = abSentAt(); return `<button class="${cls || ''}" data-abc="open">📝 Contact admin</button>${at ? `<div class="small mute" style="width:100%;text-align:center">Request sent ${esc(dt(at))} ${esc(tm(at))}. Our team will contact you.</div>` : ''}`; }
+function abContactForm() {
+  const st = subStatus(shop, sub), nm = shop.owner || shop.ownerName || (me && me.name) || '', ph = String(shop.phone || '').replace(/\D/g, '').slice(-10), em = (me && me.email) || shop.email || '';
+  const F = (id, l, v, ex) => `<label class="small" style="display:grid;gap:4px"><b>${l}</b><input id="${id}" value="${esc(v || '')}" ${ex || ''}></label>`;
+  openModal(`<h3 style="margin:0;font-size:21px">Contact admin</h3><p class="mute small" style="margin:0">Your store details are filled in. Check them, pick what you need and send. The BillTouch team will call or WhatsApp you.</p>
+  <div class="grid2">${F('ab-name', 'Your name', nm, 'autocomplete="name" maxlength="60"')}${F('ab-phone', 'Mobile number', ph, 'inputmode="tel" autocomplete="tel" maxlength="16"')}${F('ab-shop', 'Store', shop.name, 'maxlength="80"')}${F('ab-city', 'City', shop.city, 'maxlength="60"')}${F('ab-email', 'Email', em, 'type="email" autocomplete="email" maxlength="120"')}
+  <label class="small" style="display:grid;gap:4px"><b>What do you need?</b><select id="ab-need"><option>Renew my plan</option><option>Extend my free trial</option><option>Change my plan</option><option>Help with payment</option><option>Something else</option></select></label></div>
+  <label class="small" style="display:grid;gap:4px"><b>Message (optional)</b><textarea id="ab-msg" rows="3" maxlength="400" placeholder="Anything we should know"></textarea></label>
+  <div class="row small"><b>Contact me on</b><label class="ck"><input type="radio" name="ab-pref" value="whatsapp" checked> WhatsApp</label><label class="ck"><input type="radio" name="ab-pref" value="call"> Phone call</label></div>
+  <div class="small mute">Store ID ${esc(shop.uid)} · ${esc(st.label || '')}${st.until ? ' · ' + (usable(st) ? 'ends ' : 'ended ') + esc(dt(st.until)) : ''} · ${esc(planName(planOf()))} plan</div>
+  <button class="acc big" data-abc="send" style="width:100%">Send to admin</button><button data-act="close" style="width:100%">Cancel</button>`);
+}
+async function abContactSend(b) {
+  const v = id => ((document.getElementById(id) || {}).value || '').trim(), st = subStatus(shop, sub);
+  const d = { name: v('ab-name'), phone: v('ab-phone'), shop: v('ab-shop'), city: v('ab-city'), email: v('ab-email'), type: typeOf(shop), pref: (document.querySelector('input[name=ab-pref]:checked') || {}).value || 'whatsapp', src: 'renewal' };
+  if (d.name.length < 2) { toast('Please enter your name'); return; }
+  if (d.phone.replace(/\D/g, '').length < 10) { toast('Please enter your 10-digit mobile number'); return; }
+  if (d.email && !okEmail(d.email)) { toast('Check the email address'); return; }
+  d.msg = `${v('ab-need')} · Store ID ${shop.uid} · ${st.label || ''}${st.until ? (usable(st) ? ', ends ' : ', ended ') + dt(st.until) : ''} · ${planName(planOf())} plan${v('ab-msg') ? ' · ' + v('ab-msg') : ''}`;
+  b.disabled = true;
+  try { await api('webenq', d); try { localStorage.setItem(abSentKey(), String(Date.now())); } catch (x) {}
+    openModal(`<div style="text-align:center;display:grid;gap:10px;justify-items:center"><div style="font-size:48px">🙏</div><h3 style="margin:0">Request sent</h3><p class="mute" style="margin:0">Thank you, ${esc(d.name.split(' ')[0])}. The BillTouch team will ${d.pref === 'call' ? 'call' : 'WhatsApp'} you on ${esc(d.phone)} soon.</p><button class="acc" data-act="close" style="width:100%">OK</button></div>`); render();
+  } catch (e) { toast(e.message || String(e)); b.disabled = false; }
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-abc]'); if (!b) return; e.preventDefault(); e.stopPropagation(); if (b.dataset.abc === 'open') abContactForm(); else if (b.dataset.abc === 'send') abContactSend(b); }, true);
 /* ---------- module pages ---------- */
 /* ---- X: every store has its own AI background photos: one for the TV, one for the other screens ---- */
 const X_ACTS = ['bgnew'];
