@@ -1049,7 +1049,7 @@ function pubTokens() {
   tokT = setTimeout(async () => { const day = Date.now() - 12 * 3600e3, os = orders.filter(o => o.token != null && o.createdAt > day && o.status !== 'cancelled');
     const seenTok = new Set(), uniq = a => a.filter(x => !seenTok.has(x) && seenTok.add(x));
     const ready = uniq(os.filter(o => TOK_READY.includes(stOf(o))).sort((a, b) => b.createdAt - a.createdAt).map(o => o.token)).slice(0, 24), prep = uniq(os.filter(o => TOK_PREP.includes(stOf(o)) && !(payFirst() && !o.paid)).sort((a, b) => a.createdAt - b.createdAt).map(o => o.token)).slice(0, 40);
-    const j = JSON.stringify({ prep, ready }); if (j === tokPub) return; tokPub = j; try { await db.doc('tenants/' + shop.uid + '/meta/tokens').set({ prep, ready, at: Date.now() }); } catch (e) {} }, 1500);
+    const st = tokStages(os), j = JSON.stringify({ prep, ready, st }); if (j === tokPub) return; tokPub = j; try { await db.doc('tenants/' + shop.uid + '/meta/tokens').set({ prep, ready, st, at: Date.now() }); } catch (e) {} }, 1500);
 }
 let my = { t: undefined, s: null, pr: null }, pub = { slug: null, uid: null, t: undefined, s: null };
 let all = { t: [], s: {}, pr: {}, mr: null }, allOn = false;
@@ -2576,6 +2576,82 @@ window.addEventListener('offline', () => { OFFMODE = true; offPill(); });
 window.addEventListener('online', () => { offPill(); if (db && db.kick) db.kick(); });
 setInterval(offPill, 5000);
 window.__offN = () => (typeof orders !== 'undefined' ? orders : []).filter(o => o.offline).length;
+
+/* ---- AA: rich order status screen for customers ---- */
+const TOK_NEW = ['placed', 'accepted', 'booked'], TOK_MID = ['preparing', 'packing', 'weighing', 'billing', 'in_service'], TOK_DONE = ['done', 'served', 'picked_up'];
+const tokKind = o => o.src ? 'app' : o.table ? 'table' : o.channel === 'web' ? (o.otype === 'delivery' ? 'delivery' : 'online') : o.channel === 'kiosk' ? 'kiosk' : (o.channel === 'qr' || o.channel === 'whatsapp') ? 'qr' : 'counter';
+const TOK_ICON = { table: ['🍽', 'Dine-in'], counter: ['🛍', 'Counter'], qr: ['📱', 'QR order'], online: ['🌐', 'Online pickup'], delivery: ['🛵', 'Delivery'], kiosk: ['🖥', 'Kiosk'], app: ['📦', 'App order'] };
+let TK_SEEN = null, TK_SOUND = false;
+try { TK_SOUND = !!sessionStorage.getItem('st_tksound'); } catch (e) {}
+function tokStages(os) {
+  const seen = new Set(), pick = (sts, sort, n) => os.filter(o => sts.includes(stOf(o))).sort(sort).filter(o => !seen.has(o.token) && seen.add(o.token)).slice(0, n).map(o => ({ t: o.token, k: tokKind(o), w: o.createdAt }));
+  const r = pick(TOK_READY, (a, b) => b.createdAt - a.createdAt, 24), p = pick(TOK_MID, (a, b) => a.createdAt - b.createdAt, 30), n = pick(TOK_NEW, (a, b) => a.createdAt - b.createdAt, 30);
+  const since = Date.now() - 20 * 60e3, d = os.filter(o => TOK_DONE.includes(stOf(o)) && (o.doneAt || o.paidAt || o.createdAt) > since).sort((a, b) => (b.doneAt || b.paidAt || b.createdAt) - (a.doneAt || a.paidAt || a.createdAt)).filter(o => !seen.has(o.token) && seen.add(o.token)).slice(0, 12).map(o => ({ t: o.token, k: tokKind(o) }));
+  return { n, p, r, d };
+}
+function tkChip(x, cls = '') { const ic = TOK_ICON[x.k] || TOK_ICON.counter; const mins = x.w ? Math.max(0, Math.round((Date.now() - x.w) / 60000)) : null; return `<div class="tkc ${cls}"><b>${esc(x.t)}</b><small><span aria-hidden="true">${ic[0]}</span> ${esc(ic[1])}${mins != null && mins > 0 ? ' · ' + mins + ' min' : ''}</small></div>`; }
+function tkAnnounce(tok) {
+  if (!TK_SOUND) return;
+  try { const C = new (window.AudioContext || window.webkitAudioContext)(); [880, 1175, 1568].forEach((f, i) => { const o = C.createOscillator(), g = C.createGain(); o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, C.currentTime + i * 0.18); g.gain.exponentialRampToValueAtTime(0.35, C.currentTime + i * 0.18 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, C.currentTime + i * 0.18 + 0.5); o.connect(g).connect(C.destination); o.start(C.currentTime + i * 0.18); o.stop(C.currentTime + i * 0.18 + 0.55); }); } catch (e) {}
+  try { if (window.speechSynthesis) setTimeout(() => { const u = new SpeechSynthesisUtterance('Token number ' + String(tok).split('').join(' ') + ', your order is ready. Please collect it at the counter.'); u.lang = 'en-IN'; u.rate = 0.92; speechSynthesis.speak(u); }, 700); } catch (e) {}
+}
+function vTokenScreenAA() {
+  const T = pubTok || {}, S = T.st || { n: [], p: (T.prep || []).map(t => ({ t, k: 'counter' })), r: (T.ready || []).map(t => ({ t, k: 'counter' })), d: [] };
+  const rIds = S.r.map(x => String(x.t));
+  if (TK_SEEN === null) TK_SEEN = new Set(rIds); else { const fresh = rIds.filter(t => !TK_SEEN.has(t)); fresh.forEach(t => TK_SEEN.add(t)); if (fresh.length) setTimeout(() => tkAnnounce(fresh[0]), 300); }
+  const hero = S.r[0], menuLink = PAGE_URL + '#menu-' + shop.slug, steps = [['n', '🧾', 'Order received', S.n.length], ['p', '👨‍🍳', 'Preparing', S.p.length], ['r', '✅', 'Ready to collect', S.r.length], ['d', '🙏', 'Collected', S.d.length]];
+  const col = (k, title, sub, list, cls, empty) => `<section class="tkcol tk-${k}"><h2><span>${title}</span><i>${list.length}</i></h2><p>${sub}</p><div class="tkgrid">${list.map((x, i) => tkChip(x, cls(i))).join('') || `<em>${empty}</em>`}</div></section>`;
+  return `<div class="tkx tokscr ${decoOn(shop) ? 'deco' : ''}" style="${brandVars(shop)}${decoVar(shop)}">${decoEl(shop)}
+  <header class="tkh"><div class="tkb">${logoHtml(shop)}<div><b>${esc(shop.name)}</b><span>Order status · live</span></div></div><div class="tksteps">${steps.map(([k, ic, n, c], i) => `<div class="tks tks-${k}"><span class="tki">${ic}</span><span>${n}</span><b>${c}</b></div>${i < 3 ? '<span class="tkar" aria-hidden="true">›</span>' : ''}`).join('')}</div><b id="tkclock" class="tkclk">${esc(tm(Date.now()))}</b></header>
+  ${festBar('tkfest')}
+  <div class="tkmain">
+    <div class="tkhero ${hero ? 'on' : ''}">${hero ? `<span class="tkl">Ready now · please collect</span><div class="tkbig">${esc(hero.t)}</div><span class="tkk">${(TOK_ICON[hero.k] || TOK_ICON.counter).join(' ')}</span>` : `<span class="tkl">When your order is ready</span><div class="tkbig dim">🔔</div><span class="tkk">your token number shows here in big letters</span>`}</div>
+    <div class="tkcols4">
+      ${col('n', '🧾 Order received', 'We have your order', S.n, () => '', 'No new orders')}
+      ${col('p', '👨‍🍳 Preparing', 'Being made fresh now', S.p, () => '', 'Nothing cooking right now')}
+      ${col('r', '✅ Ready to collect', 'Please come to the counter', S.r, i => i === 0 ? 'hot' : '', 'Nothing waiting')}
+      ${col('d', '🙏 Collected', 'Thank you! Last 20 minutes', S.d, () => 'old', '—')}
+    </div>
+  </div>
+  <footer class="tkf"><div class="tkq">${qrSvg(menuLink)}</div><div class="tkfm"><b>Order from your phone</b><span>Scan the code, choose your items and pay. Your token appears on this screen.</span></div>${TK_SOUND ? '' : '<button class="tksnd" data-act="tksound">🔊 Turn on announcements</button>'}<div class="tkmq"><div>Please keep your token slip ready · Your number turns green when your order is ready · Thank you for visiting ${esc(shop.name)} · Please keep your token slip ready · Your number turns green when your order is ready · Thank you for visiting ${esc(shop.name)} ·</div></div></footer>
+  </div>`;
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-act=tksound]'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation(); TK_SOUND = true; try { sessionStorage.setItem('st_tksound', '1'); } catch (er) {} b.remove(); try { const u = new SpeechSynthesisUtterance('Announcements are on'); u.lang = 'en-IN'; speechSynthesis.speak(u); } catch (er) {} }, true);
+setInterval(() => { if (typeof view !== 'undefined' && view === 'tokscr' && pubTok && document.querySelector('.tkx')) { const a = document.getElementById('app'); if (a && !document.activeElement.closest('.tkx button')) a.innerHTML = vTokenScreenAA(); } }, 60000);
+(function () { const st = document.createElement('style'); st.textContent = `
+.tkx{position:relative;min-height:100vh;display:flex;flex-direction:column;color:#fff;background:radial-gradient(1200px 600px at 10% -10%,color-mix(in srgb,var(--acc) 45%,transparent),transparent 60%),radial-gradient(900px 500px at 110% 110%,rgba(22,163,74,.35),transparent 60%),#0b0d12;font-family:inherit;overflow:hidden}
+.tkh,.tkmain,.tkf,.tkx .festbar{position:relative;z-index:1}.tkh{display:flex;align-items:center;gap:18px;padding:16px 26px;background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.08);flex-wrap:wrap}
+.tkb{display:flex;align-items:center;gap:12px}.tkb img,.tkb .lg{width:54px;height:54px;border-radius:14px;object-fit:cover;background:var(--acc);display:grid;place-items:center;font-weight:800;font-size:26px;color:var(--acc-ink)}
+.tkb b{display:block;font-size:clamp(20px,2.2vw,30px);letter-spacing:-.01em}.tkb span{font-size:14px;opacity:.7;display:flex;align-items:center;gap:6px}.tkb span:before{content:'';width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 4px rgba(34,197,94,.25);animation:tkpulse 1.6s infinite}
+.tksteps{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}.tks{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.07);font-size:clamp(13px,1.2vw,17px);font-weight:600}.tks b{min-width:28px;text-align:center;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.14)}
+.tks-n b{background:#2563eb}.tks-p b{background:#d97706}.tks-r b{background:#16a34a}.tks-d b{background:#475569}.tkar{opacity:.35;font-size:22px}.tki{font-size:18px}
+.tkclk{font-size:clamp(22px,2.4vw,34px);font-variant-numeric:tabular-nums}
+.tkmain{flex:1;display:grid;grid-template-columns:minmax(240px,.9fr) 3fr;gap:18px;padding:18px 26px;min-height:0}
+.tkhero{border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;padding:20px;background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.1)}
+.tkhero.on{background:linear-gradient(160deg,#16a34a,#0d7a36);border:none;box-shadow:0 0 0 0 rgba(34,197,94,.7);animation:tkglow 2s infinite}
+.tkl{font-size:clamp(16px,1.6vw,24px);font-weight:700;opacity:.92;text-transform:uppercase;letter-spacing:.06em}.tkbig{font-size:clamp(90px,13vw,220px);font-weight:900;line-height:1;letter-spacing:-.03em;text-shadow:0 6px 30px rgba(0,0,0,.25)}.tkbig.dim{opacity:.5;font-size:clamp(60px,8vw,120px)}.tkk{font-size:clamp(14px,1.4vw,20px);opacity:.9}
+.tkcols4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;min-height:0}
+.tkcol{border-radius:22px;padding:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.tkcol h2{margin:0;display:flex;align-items:center;gap:8px;font-size:clamp(16px,1.6vw,24px);color:#fff}.tkcol h2 span{flex:1}.tkcol h2 i{font-style:normal;font-size:.8em;padding:2px 10px;border-radius:999px;background:rgba(255,255,255,.15)}
+.tkcol p{margin:2px 0 12px;font-size:13px;opacity:.65}
+.tkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;align-content:start;overflow:hidden}
+.tkc{border-radius:16px;padding:10px 8px;text-align:center;background:rgba(255,255,255,.09);display:grid;gap:2px}.tkc b{font-size:clamp(30px,3.4vw,54px);font-weight:900;line-height:1.05}.tkc small{font-size:12px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk-n{border-top:4px solid #3b82f6}.tk-n .tkc{background:rgba(59,130,246,.18)}
+.tk-p{border-top:4px solid #f59e0b}.tk-p .tkc{background:repeating-linear-gradient(135deg,rgba(245,158,11,.22) 0 12px,rgba(245,158,11,.12) 12px 24px);background-size:200% 100%;animation:tkstripe 3s linear infinite}
+.tk-r{border-top:4px solid #22c55e;background:rgba(22,163,74,.14)}.tk-r .tkc{background:#16a34a;box-shadow:0 6px 18px rgba(22,163,74,.35)}.tk-r .tkc.hot{outline:3px solid #fff;animation:tkbump 1s ease-in-out 8}
+.tk-d{border-top:4px solid #64748b}.tk-d .tkc{background:rgba(255,255,255,.05);opacity:.55}.tk-d .tkc b{font-size:clamp(22px,2.2vw,34px);text-decoration:line-through;text-decoration-thickness:2px}
+.tkcol em{opacity:.4;font-size:16px;font-style:normal;padding:8px 2px}
+.tkf{display:flex;align-items:center;gap:16px;padding:12px 26px 16px;background:rgba(0,0,0,.35);border-top:1px solid rgba(255,255,255,.08)}
+.tkq{width:92px;height:92px;background:#fff;border-radius:12px;padding:6px;flex:none}.tkq svg{width:100%;height:100%;display:block}
+.tkfm{display:grid;gap:2px;max-width:300px}.tkfm b{font-size:18px}.tkfm span{font-size:13px;opacity:.75}
+.tkmq{flex:1;overflow:hidden;white-space:nowrap;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}.tkmq div{display:inline-block;padding-left:100%;animation:tkmarq 40s linear infinite;font-size:18px;opacity:.85}
+.tksnd{flex:none;border-radius:999px;padding:12px 18px;font-weight:700;background:#fff;color:#111;border:none;box-shadow:0 8px 30px rgba(0,0,0,.4);cursor:pointer}
+@keyframes tkglow{0%{box-shadow:0 0 0 0 rgba(34,197,94,.6)}70%{box-shadow:0 0 0 26px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+@keyframes tkpulse{50%{opacity:.35}}@keyframes tkbump{50%{transform:scale(1.08)}}@keyframes tkstripe{to{background-position:-48px 0}}@keyframes tkmarq{to{transform:translateX(-100%)}}
+@media (max-width:1100px){.tkmain{grid-template-columns:1fr}.tkhero{min-height:220px}.tkcols4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){.tkcols4{grid-template-columns:1fr}.tkmq{display:none}.tksteps{display:none}}
+@media (prefers-reduced-motion:reduce){.tkx *{animation:none!important}}
+`; document.head.appendChild(st); })();
 
 /* ---------- module pages ---------- */
 /* ---- X: every store has its own AI background photos: one for the TV, one for the other screens ---- */
@@ -4548,7 +4624,7 @@ function vCaptain() {
 }
 function vTokensSetup() {
   const link = linkFor('tokens');
-  return `<h1>Token display screen</h1><p class="sub">Show customers which tokens are being prepared and which are ready to collect, on a TV near the counter. It updates by itself.</p>
+  return `<h1>Token display screen</h1><p class="sub">A TV near the counter shows every order's step: order received, preparing, ready to collect and collected. The newest ready token shows in big letters, and the TV can call it out loud (tap "Turn on announcements" once on the TV). It updates by itself.</p>
   <div class="card row" style="gap:16px;align-items:flex-start"><div class="qrbox" style="margin:0;width:130px">${qrSvg(link)}</div><div style="flex:1 1 260px;display:grid;gap:8px"><b>Open this link on the TV browser</b><span class="small" style="overflow-wrap:anywhere">${esc(link)}</span><div class="row"><button class="sm" data-act="copy" data-v="${esc(link)}">Copy link</button><a class="btn sm acc" href="${esc(link)}" target="_blank" rel="noopener">Open token screen ↗</a></div><span class="mute small">Keep at least one shop device (billing counter, order desk or staff phone) open: it sends the token numbers to the screen.</span></div></div>`;
 }
 function vWebsite() {
@@ -4597,7 +4673,7 @@ async function loadOutletSales(O) {
   for (const o of O) { try { const t = await db.doc('tenants/' + o.tid).get(), q = await db.collection('tenants/' + o.tid + '/days').where('date', '>=', from).where('date', '<=', today).get(); const D = q.docs.map(x => x.data()).filter(Boolean); const pick = (a, b) => { const L = D.filter(d => d.date >= a && d.date <= b), it = {}; L.forEach(d => Object.entries(d.items || {}).forEach(([k, v]) => it[k] = (it[k] || 0) + v.a)); const top = Object.entries(it).sort((x, y) => y[1] - x[1])[0]; return { sales: L.reduce((s2, d) => s2 + (d.sales || 0), 0), bills: L.reduce((s2, d) => s2 + (d.bills || 0), 0), top: top ? top[0] : '' }; }; const td = t.exists ? t.data() : {}; outSales[o.tid] = { today: pick(today, today), week: pick(wk, today), month: pick(mf, today), last: pick(lf, lt), plan: td ? planOf(td) : '', city: (td && td.city) || '' }; } catch (e) { outSales[o.tid] = {}; } soft(); }
 }
 /* public pages: token screen and rate-us */
-function vTokenScreen() {
+function vTokenScreen() { return vTokenScreenAA();
   const T = pubTok || { prep: [], ready: [] };
   return `<div class="tokscr ${decoOn(shop) ? 'deco' : ''}" style="${brandVars(shop)}${decoVar(shop)}">${decoEl(shop)}<header><div class="row" style="gap:12px">${logoHtml(shop)}<b>${esc(shop.name)}</b></div><span class="spacer"></span><b id="tkclock">${esc(tm(Date.now()))}</b></header>${festBar('tkfest')}
   <div class="tkcols"><section><h2>Preparing</h2><div class="tkn">${(T.prep || []).map(t => `<span>${esc(t)}</span>`).join('') || '<em>—</em>'}</div></section><section class="rdy"><h2>Ready to collect</h2><div class="tkn">${(T.ready || []).map((t, k) => `<span class="${k === 0 ? 'new' : ''}">${esc(t)}</span>`).join('') || '<em>—</em>'}</div></section></div></div>`;
