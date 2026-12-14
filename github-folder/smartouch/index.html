@@ -2653,6 +2653,89 @@ setInterval(() => { if (typeof view !== 'undefined' && view === 'tokscr' && pubT
 @media (prefers-reduced-motion:reduce){.tkx *{animation:none!important}}
 `; document.head.appendChild(st); })();
 
+/* ---------- Batch AB: order kept until staff remove it; order beside the menu on phones ---------- */
+let ccKey = '', ccLast = '';
+const ccK = k => 'st_cc_' + ((shop && shop.uid) || '') + '_' + k;
+function ccSnap() { return JSON.stringify({ c: counterCart, d: cDisc || 0, n: cCust || '', p: cPhone || '', e: cEmail || '' }); }
+function ccSave() {
+  if (!ccKey || !shop) return; const s = ccSnap(); if (s === ccLast) return; ccLast = s;
+  try { if (counterCart.length || cCust || cPhone) localStorage.setItem(ccK(ccKey), s); else localStorage.removeItem(ccK(ccKey)); } catch (x) {}
+}
+function ccLoad(k) {
+  ccSave(); ccKey = k; let o = null; if (k[0] === 't') try { localStorage.setItem(ccK('tbl'), k.slice(1)); } catch (x) {} try { o = JSON.parse(localStorage.getItem(ccK(k)) || 'null'); } catch (x) {}
+  counterCart = (o && Array.isArray(o.c)) ? o.c : []; cDisc = (o && o.d) || 0; cCust = (o && o.n) || ''; cPhone = (o && o.p) || ''; cEmail = (o && o.e) || '';
+  ccLast = ccSnap();
+}
+function ccSync() {
+  if (!shop || !shop.uid) return;
+  if (view === 'captake' && !cTable) { try { cTable = localStorage.getItem(ccK('tbl')) || ''; } catch (x) {} }
+  if (view === 'counter' && ccKey !== 'counter') { ccLoad('counter'); return true; }
+  if (view === 'captake' && cTable && ccKey !== 't' + cTable) { ccLoad('t' + cTable); return true; }
+  return false;
+}
+setInterval(ccSave, 600);
+window.addEventListener('pagehide', ccSave);
+document.addEventListener('visibilitychange', () => { if (document.hidden) ccSave(); });
+(function () {
+  const st = document.createElement('style');
+  st.textContent = `@media(max-width:820px){
+  .mainc .pos{grid-template-columns:minmax(0,1fr) minmax(0,47%)!important;gap:8px!important}
+  .mainc .pos>section{min-width:0}
+  .mainc .pos .tiles{grid-template-columns:repeat(auto-fill,minmax(min(100%,118px),1fr))!important;gap:6px}
+  .mainc .pos .cart{position:sticky!important;top:6px;max-height:calc(100dvh - 150px)!important;overflow-y:auto;padding:10px!important;font-size:13.5px}
+  .mainc .pos #caside{grid-template-columns:minmax(0,1fr)!important}
+  .mainc .pos #caside .ppane{border-left:0!important;padding-left:0!important;border-top:1px solid var(--line,#e5e5e5)!important;padding-top:10px!important}
+  .mainc .pos #caside .bacts{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:6px}.mainc .pos #caside .bacts button{width:100%}
+  .mainc .pos #caside input,.mainc .pos #caside select{min-width:0;width:100%}
+  .mainc .pos #caside .grid2{grid-template-columns:minmax(0,1fr)!important}
+  .mainc .pos .mbill,.mainc .mbill{display:none!important}
+  .mainc:has(.pos){padding-bottom:90px!important}}
+  .ccsaved{font-size:12px;color:var(--mute,#71717a);margin:0 0 4px}
+  .cartbar .cbl{flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:13px;opacity:.85}`;
+  document.head.appendChild(st);
+})();
+/* pop-ups: captain sees "ready to serve", kitchen sees "new order" */
+let abRdy = null, abNew = null;
+const abRole = () => ((staffSess() || {}).role) || (typeof me !== 'undefined' && me && me.staff && me.staff.role) || 'owner';
+const abItems = o => (o.lines || o.items || []).map(x => (x.qty || 1) + '× ' + (x.name || '')).join(', ');
+function abPopShow(kind, title, lines) {
+  let w = document.getElementById('abpop'); if (!w) { w = document.createElement('div'); w.id = 'abpop'; document.body.appendChild(w); }
+  const c = document.createElement('div'); c.className = 'abp ' + kind; c.setAttribute('role', 'alertdialog');
+  c.innerHTML = `<div class="abph"><span>${kind === 'rdy' ? '🛎' : '🍳'}</span><b>${esc(title)}</b></div>${lines.map(l => `<div class="abpl">${l}</div>`).join('')}<button class="acc" data-abpop="1">OK, got it</button>`;
+  w.prepend(c); while (w.children.length > 4) w.lastChild.remove();
+  try { beep(); setTimeout(beep, 350); } catch (x) {} try { navigator.vibrate && navigator.vibrate([300, 150, 300]); } catch (x) {}
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-abpop]'); if (b) { e.stopPropagation(); b.closest('.abp').remove(); } }, true);
+function abPopCheck() {
+  if (!shop || !kds()) return; const role = abRole(), live = orders.filter(o => o.status !== 'cancelled');
+  const R = live.filter(o => o.status === 'ready'), N = live.filter(o => o.status === 'placed');
+  const rIds = new Set(R.map(o => o.id)), nIds = new Set(N.map(o => o.id));
+  const capOn = role !== 'kitchen' && (role === 'waiter' || ['captain', 'captake', 'queue', 'counter', 'tables', 'dash'].includes(view));
+  const kitOn = role === 'kitchen' || (role === 'owner' && view === 'queue');
+  if (abRdy && capOn) { const nr = R.filter(o => !abRdy.has(o.id)); if (nr.length) abPopShow('rdy', nr.length > 1 ? nr.length + ' orders are ready' : 'Order ready to serve', nr.map(o => `<b>#${esc(o.token)}</b>${o.table ? ' · ' + esc(tblLab(o.table)) : ' · Takeaway'}<div class="mute small">${esc(abItems(o))}</div>`)); }
+  if (abNew && kitOn) { const nn = N.filter(o => !abNew.has(o.id)); if (nn.length) abPopShow('new', nn.length > 1 ? nn.length + ' new orders to cook' : 'New order to cook', nn.map(o => `<b>#${esc(o.token)}</b>${o.table ? ' · ' + esc(tblLab(o.table)) : ' · Takeaway'}<div class="small">${esc(abItems(o))}</div>${o.note ? `<div class="mute small">Note: ${esc(o.note)}</div>` : ''}`)); }
+  abRdy = rIds; abNew = nIds;
+}
+(function () { const st = document.createElement('style'); st.textContent = `#abpop{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:60;display:grid;gap:10px;width:min(440px,calc(100% - 20px));pointer-events:none}
+.abp{pointer-events:auto;background:#fff;color:#18181b;border-radius:18px;padding:14px 16px;box-shadow:0 18px 50px rgba(0,0,0,.35);display:grid;gap:8px;border-top:6px solid #16a34a;animation:abin .35s ease-out}
+.abp.new{border-top-color:#f59e0b}.abph{display:flex;align-items:center;gap:10px;font-size:19px}.abph span{font-size:28px}.abpl{background:#f4f4f5;border-radius:10px;padding:8px 10px;font-size:16px}.abp button{width:100%;font-size:16px;padding:12px}
+@keyframes abin{from{transform:translateY(-30px);opacity:0}to{transform:none;opacity:1}}@media(prefers-reduced-motion:reduce){.abp{animation:none}}`; document.head.appendChild(st); })();
+/* Home button on every signed-in screen that has none */
+const AB_PUBLIC = ['home', 'login', 'register', 'backend', 'reset', 'menu', 'board', 'web', 'kioskp', 'tokscr', 'rate', 'track', 'pay', 'waitp', 'waitscr', 'staffin', 'adsp', 'appsp', 'enqp'];
+function abHomeHash() {
+  const ss = staffSess(), sr = ss ? ss.role : (typeof me !== 'undefined' && me && me.staff && me.staff.role);
+  if (sr) { const p = permOf(sr); return '#' + (p.find(v => v !== 'counter') || p[0] || 'queue'); }
+  return (typeof me !== 'undefined' && me && me.id && shop) ? '#dash' : '';
+}
+function abHome() {
+  let b = document.getElementById('abhome'); const h = abHomeHash();
+  const vis = [...document.querySelectorAll('a[href="#dash"]')].some(a => a.offsetParent && a.getBoundingClientRect().width > 0);
+  const show = h && !AB_PUBLIC.includes(view) && '#' + view !== h && !(h === '#dash' && vis);
+  if (!show) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement('a'); b.id = 'abhome'; b.innerHTML = '🏠 <span>Home</span>'; b.setAttribute('aria-label', 'Home'); document.body.appendChild(b); }
+  b.href = h;
+}
+(function () { const st = document.createElement('style'); st.textContent = `#abhome{position:fixed;left:12px;bottom:14px;z-index:55;display:flex;align-items:center;gap:6px;background:#18181b;color:#fff;text-decoration:none;border-radius:999px;padding:10px 16px;font-weight:600;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.3)}#abhome:hover{background:#27272a}@media print{#abhome,#abpop{display:none!important}}`; document.head.appendChild(st); })();
 /* ---------- module pages ---------- */
 /* ---- X: every store has its own AI background photos: one for the TV, one for the other screens ---- */
 const X_ACTS = ['bgnew'];
@@ -3844,7 +3927,7 @@ async function advAct(a, b) {
   else if (a === 'advready') { await docEdit('adv/main', d => { const x = (d.list || []).find(y => y.id === id); if (x) x.st = 'ready'; }, d => { adv = d; }); if (o.ph) notifyText(o.ph, `${shop.name}: your order #${o.no} is ready.${o.total - advPaid(o) > 0 ? ' Balance to pay: ' + rs(o.total - advPaid(o)) + '.' : ''} Thank you!`); render(); }
   else if (a === 'advdone') { const bal = Math.max(0, o.total - advPaid(o)); let m = 'cash'; if (bal) { const k = prompt(`Collect ${rs(bal)} from ${o.name}. Paid by? Type cash, upi or card`, 'cash'); if (k == null) return; m = /upi/i.test(k) ? 'upi' : /card/i.test(k) ? 'card' : 'cash'; }
     await docEdit('adv/main', d => { const x = (d.list || []).find(y => y.id === id); if (!x) return; if (bal) x.pays = [...(x.pays || []), { amt: bal, m, at: Date.now(), by: staff() }]; x.st = 'done'; x.doneAt = Date.now(); }, d => { adv = d; }); toast('#' + o.no + ' handed over'); render(); }
-  else if (a === 'advbill') { counterCart = []; for (const x of o.items) { const i = x.iid && shop.items.find(y => y.id === x.iid); let l = null; if (i) l = mkLine(i, i.model === 'variants' ? (i.variants[0] || {}).n : null, isW(i) ? Math.round(x.qty * 1000) : 0); if (l) { if (!isW(i)) l.qty = x.qty; l.each = x.each; counterCart.push(l); } else counterCart.push({ key: 'adv|' + x.name, iid: '', custom: true, name: x.name, label: 'custom', variant: null, grams: 0, each: x.each, qty: x.qty, rate: Number(shop.defaultRate) || 0, hsn: '' }); }
+  else if (a === 'advbill') { ccLoad('counter'); counterCart = []; for (const x of o.items) { const i = x.iid && shop.items.find(y => y.id === x.iid); let l = null; if (i) l = mkLine(i, i.model === 'variants' ? (i.variants[0] || {}).n : null, isW(i) ? Math.round(x.qty * 1000) : 0); if (l) { if (!isW(i)) l.qty = x.qty; l.each = x.each; counterCart.push(l); } else counterCart.push({ key: 'adv|' + x.name, iid: '', custom: true, name: x.name, label: 'custom', variant: null, grams: 0, each: x.each, qty: x.qty, rate: Number(shop.defaultRate) || 0, hsn: '' }); }
     cCust = o.name; cPhone = o.ph || ''; location.hash = '#counter'; toast(`Advance #${o.no}: ${rs(advPaid(o))} was already paid. Collect only the balance.`); }
   else if (a === 'advcancel') { if (!confirm('Cancel advance order #' + o.no + '? Refund any advance by hand.')) return; await docEdit('adv/main', d => { const x = (d.list || []).find(y => y.id === id); if (x) { x.st = 'cancelled'; x.cancelAt = Date.now(); } }, d => { adv = d; }); render(); }
 }
@@ -5226,7 +5309,7 @@ function vMenu() {
   <div class="row"><input id="mq" type="search" placeholder="Search the menu" value="${esc(mQ)}" aria-label="Search" style="flex:1 1 220px">${cvBtn()}${shop.items.some(i => i.veg === false) ? `<button class="${vegOnly ? 'pri' : ''}" data-act="vegonly"><span class="vg"></span> Veg only</button>` : ''}</div>
   <div class="chips" style="position:sticky;top:0;background:var(--bg);z-index:3">${['all', ...shop.cats].map(c => `<button class="chip ${mCat === c ? 'on' : ''}" data-act="cat" data-c="${esc(c)}">${c === 'all' ? 'All' : esc(c)}</button>`).join('')}</div>
   ${festBar()}${shop.slotsOn ? `<div class="mute small" style="margin:8px 0 0">🕒 Now serving: <b>${esc(slotName(slotNow()))}</b></div>` : ''}<div id="mstrips">${menuStrips()}</div><div id="mitems">${menuItems()}</div>${mealCards(shop)}
-  ${n && !wideCart() ? `<div class="cartbar"><span>${n} item${n > 1 ? 's' : ''}</span><b>${rs(t.total)}</b><span class="spacer"></span><button class="acc" data-act="opencart">View cart</button></div>` : ''}</main>${wideCart() ? `<aside class="mcart" id="mcart" aria-label="Your order">${webCartPanel(true)}</aside>` : ''}</div>`;
+  ${n && !wideCart() ? `<div class="cartbar"><span class="nw">${n} item${n > 1 ? 's' : ''}</span><b class="nw">${rs(t.total)}</b><span class="cbl">${esc(menuCart.map(l => l.qty + '× ' + l.name).join(', '))}</span><button class="acc" data-act="opencart">View cart</button></div>` : ''}</main>${wideCart() ? `<aside class="mcart" id="mcart" aria-label="Your order">${webCartPanel(true)}</aside>` : ''}</div>`;
 }
 function myTable() { if (!mTableCode) return null; return tablesOf(shop).find(x => x.code === mTableCode) || false; }
 function myTableBanner() { const tb = myTable(); if (tb === null) return ''; if (!tb || tb.on === false) return '<div class="banner bad" style="margin-top:12px">This table’s QR code is not active. Please ask the staff.</div>'; const T = kds() ? tabsMeta[tb.name] : null;
@@ -5246,7 +5329,7 @@ function cartSheet() {
 const SHOPVIEWS = { orderqr: vOrderQr, qrmenu: vQrMenu, tv: vTv, dash: vDash, products: vProducts, stock: vStock, images: vImages, rates: vRates, queue: vQueue, counter: vCounter, invoices: vInvoices, promo: vPromo, reports: vReports, billing: vBilling, settings: vSettings, team: vTeam, tables: vTables, trans: vTrans, customers: vCustomers, feedback: vFeedback, captain: vCaptain, captake: () => vCounter(), tokens: vTokensSetup, website: vWebsite, kiosk: vKioskSetup, purchases: vPurchases, outlets: vOutlets, platforms: vPlatforms, attend: vAttend, inventory: vInventory, supply: vSupply, credit: vCredit, crowd: vCrowd, looks: vLooks, advance: vAdvance, meals: vMeals, batches: vBatches, aicall: vAiCall, getapp: vGetApp };
 function parseHash() { const h = location.hash.slice(1); { const rs = h.match(/^reset-([a-f0-9]{48})$/); if (rs) return { v: 'reset', tok: rs[1] }; } if (h === 'ads') return { v: 'adsp' }; if (h === 'apps') return { v: 'appsp' }; if (h === 'enquiry') return { v: 'enqp' }; const tk = h.match(/^track-([A-Za-z0-9]{6,40})$/); if (tk) return { v: 'track', oid: tk[1] }; const py = h.match(/^pay-([a-z0-9-]{2,40})\.a-(\d{1,9})$/); if (py) return { v: 'pay', slug: py[1], amt: +py[2] }; const wo = h.match(/^wo-([0-9a-f]{20,6000})$/); if (wo) { pendingWo = wo[1]; setTimeout(() => location.replace('#queue'), 0); return { v: 'queue' }; } const m = h.match(/^(menu|board|staff|shop|kiosk|tokens|rate|wait|waitscr)-([a-z0-9-]{2,40})(?:\.t-([a-z0-9]{4,16}))?$/); if (m) return { v: { staff: 'staffin', shop: 'web', kiosk: 'kioskp', tokens: 'tokscr', wait: 'waitp', waitscr: 'waitscr' }[m[1]] || m[1], slug: m[2], tc: m[1] === 'menu' ? m[3] || '' : '' }; return { v: SHOPVIEWS[h] || ['home', 'login', 'register', 'backend'].includes(h) ? h : 'home' }; }
 let inRender = false;
-function render() { if (inRender) { setTimeout(render, 0); return; } inRender = true; try { render0(); } finally { inRender = false; } }
+function render() { if (inRender) { setTimeout(render, 0); return; } inRender = true; try { render0(); let cc = false; try { cc = ccSync(); } catch (x) {} if (cc) render0(); try { abHome(); } catch (x) {} } finally { inRender = false; } }
 function render0() {
   dirty = false; const app = $('#app');
   if (!ready) { app.innerHTML = '<div class="empty" style="padding-top:30vh">Loading…</div>'; return; }
@@ -5552,7 +5635,7 @@ document.addEventListener('click', async e => {
   else if (a === 'bkplan') { const u = b.dataset.u, t = all.t.find(x => x.uid === u), v = ($('#bk-plan') || {}).value; if (!t || !PLANS.includes(v)) return; const t2 = clone(t); t2.plan = v; delete t2.nextPlan; delete t2.planReq; try { await serial('t' + u, () => db.doc('tenants/' + u).set(t2)); toast(t.name + ' is now on ' + planName(v)); } catch (e) { toast(e.message); } }
   else if (a === 'perm') { const s2 = clone(shop), r = b.dataset.r, v = b.dataset.v; s2.perms = s2.perms || {}; const cur = (s2.perms[r] || DEF_PERM[r] || ['queue']).slice(); s2.perms[r] = b.checked ? [...new Set([...cur, v])] : cur.filter(x => x !== v); if (!s2.perms[r].includes('queue')) s2.perms[r].unshift('queue'); await saveShop(s2); toast('Saved'); }
   else if (a === 'redeem') { cRedeem = !cRedeem; $('#caside').innerHTML = caside(); }
-  else if (a === 'captable') { cTable = b.dataset.t; counterCart = []; cDisc = 0; location.hash = '#captake'; }
+  else if (a === 'captable') { cTable = b.dataset.t; ccLoad('t' + cTable); location.hash = '#captake'; }
   else if (a === 'custcsv') { const rows = [['Name', 'Mobile', 'Email', 'Visits', 'Spent', 'Points', 'First visit', 'Last visit'], ...Object.values(crm.c || {}).map(c => [c.n || '', c.p || '', c.e || '', c.v || 0, r2(c.s || 0), c.pts || 0, c.f ? isoDay(c.f) : '', c.l ? isoDay(c.l) : ''])]; const csv = rows.map(r => r.map(x => '"' + String(x).replace(/"/g, '""') + '"').join(',')).join('\n'); saveFile('customers-' + shop.slug + '.csv', new Blob(['﻿' + csv], { type: 'text/csv' })); }
   else if (a === 'purtab') { purTab = b.dataset.k; render(); }
   else if (a === 'supadd') { const v = id => (($('#' + id) || {}).value || '').trim(), name = v('sp-name'); if (!name) return toast('Enter the supplier name'); const x = { id: uid(), name: name.slice(0, 60), phone: v('sp-phone').slice(0, 15), gstin: v('sp-gst').toUpperCase().slice(0, 15), address: v('sp-addr').slice(0, 120) }; await withLease(db.doc('tenants/' + shop.uid + '/meta/suppliers'), d => { d.list = [...(d.list || []), x]; suppliers = clone(d); }); toast('Supplier added'); render(); }
@@ -5947,7 +6030,7 @@ setInterval(() => {
 }, 1000);
 setInterval(() => { if (view === 'queue') soft(); }, 30000);
 let readySeen = null;
-function detectNew() { pubTokens(); const rIds = new Set(orders.filter(o => o.status === 'ready').map(o => o.id)), ss0 = staffSess(); if (kds() && readySeen && view === 'queue' && !(ss0 && ss0.role === 'kitchen')) { const nr = orders.filter(o => rIds.has(o.id) && !readySeen.has(o.id)); if (nr.length) { beep(); toast('Ready to serve: ' + nr.map(o => '#' + o.token + (o.table ? ' ' + tblLab(o.table) : '')).join(', ')); } } readySeen = rIds;
+function detectNew() { try { abPopCheck(); } catch (x) {} pubTokens(); const rIds = new Set(orders.filter(o => o.status === 'ready').map(o => o.id)), ss0 = staffSess(); if (kds() && readySeen && view === 'queue' && !(ss0 && ss0.role === 'kitchen')) { const nr = orders.filter(o => rIds.has(o.id) && !readySeen.has(o.id)); if (nr.length) { beep(); toast('Ready to serve: ' + nr.map(o => '#' + o.token + (o.table ? ' ' + tblLab(o.table) : '')).join(', ')); } } readySeen = rIds;
   const ids = new Set(orders.map(o => o.id)); if (seen) { const fresh = orders.filter(o => !seen.has(o.id) && (o.channel === 'qr' ? !o.paid : kds() && o.status === 'placed' && o.claimedBy !== staff())); if (fresh.length && me.id && shop && me.id === shop.uid) { beep(); if (LS.get('st_ap_kot')) fresh.forEach((o, k) => setTimeout(() => printReceipt(o, 'kot'), k * 1500)); if (['queue', 'counter', 'dash'].includes(view)) toast('New order ' + fresh.map(o => o.token != null ? '#' + o.token : '(waiting for payment)').join(', ')); } } seen = ids; }
 
 /* ---------- start ---------- */
