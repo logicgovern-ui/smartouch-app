@@ -2983,20 +2983,34 @@ function bkStaff(t) {
 /* blink twice before the attendance photo */
 const earOf = (P, a) => { const d = (i, j) => Math.hypot(P[a + i].x - P[a + j].x, P[a + i].y - P[a + j].y); return (d(1, 5) + d(2, 4)) / (2 * (d(0, 3) || 1)); };
 async function blinkLoop() {
-  const my = fcam; if (!my || my.mode === 'enrol' || my.looping) return; my.looping = true; my.blinks = 0; my.closed = false; my.live = 0;
+  const my = fcam; if (!my || my.mode === 'enrol' || my.looping) return; my.looping = true; my.blinks = 0; my.closed = false; my.live = 0; my.base = 0; my.t0 = Date.now();
   const show = t => { const el = $('#cam-blink'); if (el) el.innerHTML = t || `👁 Blink twice <span class="bdots"><i class="${my.blinks >= 1 ? 'on' : ''}"></i><i class="${my.blinks >= 2 ? 'on' : ''}"></i></span>`; };
-  let F; try { F = await loadFace(); } catch (e) { my.looping = false; return; }
-  const opt = new F.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.4 }); show();
+  const hint = t => { if (my.busy) return; const el = $('#cam-msg'); if (el && el.textContent !== t) { el.textContent = t; el.className = 'small mute'; } };
+  if (!(window.faceapi && window.faceapi.__stReady)) { const el = $('#cam-blink'); if (el) el.innerHTML = '⏳ Getting the face check ready…'; setTimeout(() => camManual(my), 12000); }
+  let F; try { F = await loadFace(); } catch (e) { my.looping = false; camManual(my, (e && e.message ? e.message + ' ' : '') + 'Tap Take photo instead.'); return; }
+  my.t0 = Date.now(); const opt = new F.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.35 }); show();
   try {
     while (fcam === my && $('#cam-v')) {
       const v = $('#cam-v');
       if (v.videoWidth && !my.busy) {
         try { const r = await F.detectSingleFace(v, opt).withFaceLandmarks(); const P = r && r.landmarks && r.landmarks.positions;
-          if (P && P.length >= 48) { const e = (earOf(P, 36) + earOf(P, 42)) / 2; if (e < 0.2) my.closed = true; else if (e > 0.25 && my.closed) { my.closed = false; my.blinks++; show(); if (my.blinks >= 2) { my.live = Date.now(); show('✅ Blink seen · checking your face…'); my.looping = false; await camShot(); return; } } } } catch (e) {}
+          if (P && P.length >= 48) {
+            const e = (earOf(P, 36) + earOf(P, 42)) / 2; my.base = Math.max(e, (my.base || e) * 0.993);
+            const lo = Math.min(0.21, my.base * 0.8), hi = Math.max(0.19, my.base * 0.9);
+            if (e < lo) my.closed = true; else if (e > hi && my.closed) { my.closed = false; my.blinks++; show(); if (my.blinks >= 2) { my.live = Date.now(); show('✅ Blink seen · taking the photo…'); my.looping = false; await camShot(); return; } }
+            hint(my.blinks ? 'Good · blink once more' : 'Face found · now blink your eyes twice');
+          } else hint('Looking for your face… come closer and face the light');
+        } catch (e) {}
       }
-      await new Promise(r => setTimeout(r, 90));
+      if (!my.manual && Date.now() - my.t0 > 6000) camManual(my);
+      await new Promise(r => setTimeout(r, 40));
     }
   } finally { my.looping = false; }
+}
+function camManual(my, msg) {
+  if (!my || fcam !== my || my.manual) return; my.manual = true; const b = $('#cam-btns');
+  if (b && !b.querySelector('[data-act=camshot]')) b.insertAdjacentHTML('afterbegin', '<button class="acc big" data-act="camshot" data-manual="1">📸 Take photo</button>');
+  const el = $('#cam-msg'); if (el && msg) { el.textContent = msg; el.className = 'small up'; } else if (el && !my.blinks) { el.textContent = 'Blink not seen? Tap Take photo.'; el.className = 'small mute'; }
 }
 /* walk-ins: a seated table without a booking counts as one hour from when it sat down */
 const mOfDay = t => { const d = new Date(t); return d.getHours() * 60 + d.getMinutes(); };
@@ -3319,30 +3333,33 @@ function camSheet() {
   <div class="camwrap"><video id="cam-v" autoplay playsinline muted></video><div class="camoval"></div></div>${enrol ? '' : '<div id="cam-blink" class="camblink">👁 Blink twice <span class="bdots"><i></i><i></i></span></div>'}
   <p class="small ${fcam.msg && /not|No |did not|could/i.test(fcam.msg) ? 'up' : 'mute'}" id="cam-msg" style="margin:0">${esc(fcam.msg || (enrol ? 'Face the camera in good light, no cap or mask. Tap Capture.' : 'Look at the camera and blink your eyes twice. The photo is taken by itself.'))}</p>
   ${enrol ? `<label class="row small" style="gap:6px"><input type="checkbox" id="cam-ok"> ${esc(m.name)} agreed to use their face photo for attendance at ${esc(shop.name)}.</label>` : ''}
-  <div class="row">${enrol ? `<button class="acc big" data-act="camshot" ${fcam.busy ? 'disabled' : ''}>${fcam.busy ? 'Checking…' : '📸 Capture'}</button>` : ''}${enrol && (faCfg().reg || {})[fcam.sid] ? '<button class="ghost" data-act="facedel">Remove registered face</button>' : ''}</div>`;
+  <div class="row" id="cam-btns">${enrol ? `<button class="acc big" data-act="camshot" ${fcam.busy ? 'disabled' : ''}>${fcam.busy ? 'Checking…' : '📸 Capture'}</button>` : ''}${enrol && (faCfg().reg || {})[fcam.sid] ? '<button class="ghost" data-act="facedel">Remove registered face</button>' : ''}</div>`;
 }
 async function camOpen(mode, sid, op) {
   fcam = { stream: null, mode, sid, op: op || '', busy: false, msg: '' }; openModal(camSheet());
   loadFace().catch(e => { fcam.msg = e.message; const el = $('#cam-msg'); if (el) el.textContent = e.message; });
   try { fcam.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false }); const v = $('#cam-v'); if (v) { v.srcObject = fcam.stream; try { await v.play(); } catch (e) {} if (mode !== 'enrol') blinkLoop(); } else camStop(); }
-  catch (e) { fcam.msg = e && e.name === 'NotAllowedError' ? 'Allow the camera for this site to use face check-in' : 'No camera found on this device'; const el = $('#cam-msg'); if (el) el.textContent = fcam.msg; }
+  catch (e) { fcam.msg = e && e.name === 'NotAllowedError' ? 'The camera is blocked. Tap the lock or camera icon next to the address, choose Allow for Camera, then try again.' : e && e.name === 'NotReadableError' ? 'The camera is in use by another app. Close it and try again.' : 'No camera found on this device'; const el = $('#cam-msg'); if (el) { el.textContent = fcam.msg; el.className = 'small up'; } }
 }
+setInterval(() => { try { if (me && me.staff && shop && (shop.attCam !== false || faCfg().on) && !faceP && navigator.onLine !== false) loadFace().catch(() => {}); } catch (e) {} }, 20000);
 function camStop() { try { (fcam.stream ? fcam.stream.getTracks() : []).forEach(t => t.stop()); } catch (e) {} fcam.stream = null; }
 async function camShot() {
   const v = $('#cam-v'); if (!v || !v.videoWidth) return toast('Camera is not ready yet');
-  if (fcam.mode !== 'enrol' && !(fcam.live && Date.now() - fcam.live < 10000)) { const el = $('#cam-msg'); if (el) el.textContent = 'Blink your eyes twice first'; return; }
+  const manual = !!fcam.manualOk; fcam.manualOk = false;
+  if (fcam.mode !== 'enrol' && !manual && !(fcam.live && Date.now() - fcam.live < 10000)) { const el = $('#cam-msg'); if (el) el.textContent = 'Blink your eyes twice first'; return; }
   if (fcam.mode === 'enrol' && !($('#cam-ok') || {}).checked) return toast('Tick that the staff member agreed first');
   fcam.busy = true; const btn = $('[data-act=camshot]'); if (btn) { btn.disabled = true; btn.textContent = 'Checking…'; }
-  const say = t => { fcam.msg = t; const el = $('#cam-msg'); if (el) el.textContent = t; };
+  const say = t => { fcam.msg = t; const el = $('#cam-msg'); if (el) { el.textContent = t; el.className = 'small up'; } };
+  const need = fcam.mode === 'enrol' || faCfg().on;
   try {
-    const F = await loadFace(), cv = document.createElement('canvas'), w = 360, h = Math.round(v.videoHeight * w / v.videoWidth); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(v, 0, 0, w, h);
-    const r = await F.detectSingleFace(cv, new F.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.5 })).withFaceLandmarks().withFaceDescriptor();
-    if (!r || !r.descriptor) { say('No face found. Look straight at the camera in good light.'); return; }
-    const d = Array.from(r.descriptor).map(x => Math.round(x * 1e4) / 1e4), photo = cv.toDataURL('image/jpeg', 0.7);
+    const cv = document.createElement('canvas'), w = 480, h = Math.round(v.videoHeight * w / v.videoWidth); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(v, 0, 0, w, h);
+    let r = null; try { const F = await loadFace(); r = await F.detectSingleFace(cv, new F.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.3 })).withFaceLandmarks().withFaceDescriptor(); } catch (e) { if (need) throw e; }
+    if ((!r || !r.descriptor) && need) { say('No face found. Look straight at the camera in good light, then tap the button again.'); return; }
+    const d = r && r.descriptor ? Array.from(r.descriptor).map(x => Math.round(x * 1e4) / 1e4) : null, photo = cv.toDataURL('image/jpeg', 0.75);
     if (fcam.mode === 'enrol') { const o = await api('faceset', { tid: shop.uid, sid: fcam.sid, d, photo, consent: 1 }); const s2 = clone(shop); s2.faceAtt = { ...faCfg(), reg: Object.fromEntries((o.reg || []).map(k => [k, Date.now()])) }; shop.faceAtt = s2.faceAtt; camStop(); closeModal(); toast('Face registered'); render(); }
-    else { const ss = staffSess(); await api('attend', me.staff ? { op: fcam.op, face: { d }, photo, self: 1 } : { tid: shop.uid, sid: fcam.sid, op: fcam.op, face: { d }, photo, self: 1 }); camStop(); closeModal(); toast((faCfg().on ? '✅ Face matched · ' : '✅ ') + (fcam.op === 'in' ? 'checked in ' : 'shift closed · checked out ') + tm(Date.now())); render(); }
+    else { const base = { op: fcam.op, photo, self: 1, ...(d ? { face: { d } } : {}) }; await api('attend', me.staff ? base : { tid: shop.uid, sid: fcam.sid, ...base }); camStop(); closeModal(); toast((faCfg().on ? '✅ Face matched · ' : '✅ ') + (fcam.op === 'in' ? 'checked in ' : 'shift closed · checked out ') + tm(Date.now())); render(); }
   } catch (e) { say(e.message || String(e)); }
-  finally { fcam.busy = false; const b2 = $('[data-act=camshot]'); if (b2) { b2.disabled = false; b2.textContent = '📸 Capture'; } if (fcam.mode !== 'enrol' && $('#cam-v')) { fcam.live = 0; setTimeout(() => { if ($('#cam-v')) blinkLoop(); }, 800); } }
+  finally { fcam.busy = false; const b2 = $('[data-act=camshot]'); if (b2) { b2.disabled = false; b2.textContent = fcam.mode === 'enrol' ? '📸 Capture' : '📸 Take photo'; } if (fcam.mode !== 'enrol' && $('#cam-v')) { fcam.live = 0; setTimeout(() => { if ($('#cam-v')) blinkLoop(); }, 800); } }
 }
 async function loadAttFace(m) { if (attFace.m === m && Date.now() - attFace.at < 4000) return; attFace = { m, l: attFace.m === m ? attFace.l : [], at: Date.now() }; try { const s = await db.doc('tenants/' + shop.uid + '/attface/' + m).get(); attFace.l = s.exists ? (clone(s.data()).l || []) : []; render(); } catch (e) {} }
 function faceCard() {
@@ -3357,7 +3374,7 @@ function facePics(m, d) { const L = attFace.l.filter(x => x.sid === m.id && isoD
 const L_ACTS = ['faceenrol', 'facedel', 'faceon', 'facethr', 'camshot', 'camclose'];
 async function lAct(a, b) {
   if (a === 'faceenrol') camOpen('enrol', b.dataset.sid);
-  else if (a === 'camshot') await camShot();
+  else if (a === 'camshot') { fcam.manualOk = b.dataset.manual === '1'; await camShot(); }
   else if (a === 'camclose') { camStop(); closeModal(); }
   else if (a === 'facedel') { if (!confirm('Remove this registered face?')) return; try { const o = await api('faceset', { tid: shop.uid, sid: fcam.sid, op: 'del' }); shop.faceAtt = { ...faCfg(), reg: Object.fromEntries((o.reg || []).map(k => [k, Date.now()])) }; camStop(); closeModal(); toast('Removed'); render(); } catch (e) { toast(e.message); } }
   else if (a === 'faceon') { const F = faCfg(), n = (shop.staff || []).filter(m => F.reg[m.id]).length; if (b.checked && !n) { b.checked = false; return toast('Register at least one staff face first'); } const s2 = clone(shop); s2.faceAtt = { ...F, on: b.checked }; await saveShop(s2); toast(b.checked ? 'Face check-in is on' : 'Face check-in is off'); render(); }
