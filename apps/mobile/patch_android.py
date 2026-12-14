@@ -1,4 +1,4 @@
-"""Adds Bluetooth printing permissions, Android TV launcher support, the native printer plugin and the build number."""
+"""Adds camera (staff check-in) and Bluetooth printing permissions, Android TV launcher support, the native printer plugin and the build number."""
 import re, sys, os, shutil
 run = int(sys.argv[1]) if len(sys.argv) > 1 else 1
 m = 'android/app/src/main/AndroidManifest.xml'
@@ -13,6 +13,12 @@ perms = '''    <uses-permission android:name="android.permission.BLUETOOTH" andr
 '''
 if 'BLUETOOTH_CONNECT' not in s:
     s = s.replace('<application', perms + '\n    <application', 1)
+if 'android.permission.CAMERA' not in s:
+    s = s.replace('<application', '''    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.front" android:required="false" />
+
+    <application''', 1)
 if 'android:banner' not in s:
     s = s.replace('<application', '<application android:banner="@mipmap/ic_launcher"', 1)
 if 'LEANBACK_LAUNCHER' not in s:
