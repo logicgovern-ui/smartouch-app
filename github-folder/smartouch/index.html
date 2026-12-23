@@ -1003,23 +1003,23 @@ const gstNote = () => config.gstIncl ? 'GST included' : '+ ' + gstR() + '% GST';
 const PLANS = ['tv', 'full', 'growth', 'scale'];
 const PLAN_NAMES0 = { tv: 'TV Display', full: 'Start', growth: 'Plus', scale: 'Pro' };
 const PLAN_NAMES = new Proxy({}, { get: (_, k) => String(((config && config.planNames) || {})[k] || '').trim().slice(0, 30) || PLAN_NAMES0[k] });
-const PLAN_BLURB0 = { tv: () => 'Products and rates on your TV board, with slides, video and ads.', full: () => 'Fast billing and GST invoices on any device, unlimited counters and staff logins, order desk and tokens, table billing, stock, 80+ reports with GST and Tally, customers (CRM), credit book, Swiggy & Zomato order entry, advance orders and batch & expiry tracking.', growth: () => `Everything in ${PLAN_NAMES.full} plus QR scan & order, kitchen display, waiter app, order status screen, call waiter from the table, feedback, loyalty points, customer wallet, your online ordering website, Swiggy & Zomato payout check, recipes, staff attendance and AI morning tips.`, scale: () => `Everything in ${PLAN_NAMES.growth} plus salary from attendance, staff tasks and checklists, report builder, reservations and waiting list, purchases and suppliers, supply kitchen, multiple outlets, self-order kiosk, meal plans, the AI phone assistant and priority support.` };
+const PLAN_BLURB0 = { tv: () => 'Products and rates on your TV board, with slides, video and ads.', full: () => 'Fast billing and GST invoices on any device, unlimited counters and staff logins, order desk and tokens, table billing, stock, 80+ reports with GST and Tally, customers (CRM), credit book, Swiggy & Zomato order entry, advance orders, batch & expiry tracking, expenses with profit & loss, and cleaning & hygiene checklists with photo proof.', growth: () => `Everything in ${PLAN_NAMES.full} plus QR scan & order, kitchen display, waiter app, order status screen, call waiter from the table, feedback, loyalty points, customer wallet, your online ordering website, Swiggy & Zomato payout check, recipes, staff attendance and AI morning tips.`, scale: () => `Everything in ${PLAN_NAMES.growth} plus salary from attendance, staff tasks and checklists, report builder, reservations and waiting list, purchases and suppliers, supply kitchen, multiple outlets, self-order kiosk, meal plans, the AI phone assistant and priority support.` };
 const PLAN_BLURB = new Proxy({}, { get: (_, k) => PLAN_BLURB0[k] ? PLAN_BLURB0[k]() : undefined });
-const FEATS = [['billing', 'Billing counter & GST invoices'], ['orders', 'Order desk & tokens'], ['qr', 'QR ordering & digital menu'], ['tables', 'Tables & table QR codes'], ['kds', 'Kitchen display (hotels & restaurants)'], ['stock', 'Inventory / stock'], ['reports', 'Reports & GST'], ['staff', 'Staff logins & permissions'], ['crm', 'Customers (CRM)'], ['loyalty', 'Loyalty points'], ['feedback', 'Customer feedback'], ['captain', 'Waiter app (table ordering)'], ['tokens', 'Order status screen'], ['website', 'Online ordering website'], ['kiosk', 'Self-order kiosk'], ['purchases', 'Purchases & suppliers'], ['outlets', 'Multiple outlets'], ['platforms', 'Swiggy & Zomato orders'], ['attendance', 'Staff attendance'], ['recipes', 'Raw materials & recipes'], ['supply', 'Supply kitchen & transfers'], ['credit', 'Credit book & reminders'], ['crowd', 'Waiting list, reservations & table calls'], ['advance', 'Advance & bulk orders (cakes, festivals, functions)'], ['batches', 'Batches & expiry dates'], ['meals', 'Monthly meal plans (tiffin)'], ['aitips', 'AI morning tips & business answers'], ['payroll', 'Salary from attendance'], ['aicall', 'AI phone assistant (answers calls, takes orders)'], ['voiceord', 'Customers order by voice (QR menu, website, kiosk)'], ['aipic', 'AI pictures for menu items'], ['wallet', 'Customer wallet (prepaid balance)'], ['callwaiter', 'Call waiter & ask for bill from the table'], ['recon', 'Swiggy & Zomato payout check'], ['tasks', 'Staff tasks & checklists'], ['dynrep', 'Report builder (make your own reports)'], ['prio', 'Priority support with a named contact'], ['expenses', 'Expenses, profit & loss'], ['roster', 'Smart staff roster (hotels, restaurants & bars)']];
+const FEATS = [['billing', 'Billing counter & GST invoices'], ['orders', 'Order desk & tokens'], ['qr', 'QR ordering & digital menu'], ['tables', 'Tables & table QR codes'], ['kds', 'Kitchen display (hotels & restaurants)'], ['stock', 'Inventory / stock'], ['reports', 'Reports & GST'], ['staff', 'Staff logins & permissions'], ['crm', 'Customers (CRM)'], ['loyalty', 'Loyalty points'], ['feedback', 'Customer feedback'], ['captain', 'Waiter app (table ordering)'], ['tokens', 'Order status screen'], ['website', 'Online ordering website'], ['kiosk', 'Self-order kiosk'], ['purchases', 'Purchases & suppliers'], ['outlets', 'Multiple outlets'], ['platforms', 'Swiggy & Zomato orders'], ['attendance', 'Staff attendance'], ['recipes', 'Raw materials & recipes'], ['supply', 'Supply kitchen & transfers'], ['credit', 'Credit book & reminders'], ['crowd', 'Waiting list, reservations & table calls'], ['advance', 'Advance & bulk orders (cakes, festivals, functions)'], ['batches', 'Batches & expiry dates'], ['meals', 'Monthly meal plans (tiffin)'], ['aitips', 'AI morning tips & business answers'], ['payroll', 'Salary from attendance'], ['aicall', 'AI phone assistant (answers calls, takes orders)'], ['voiceord', 'Customers order by voice (QR menu, website, kiosk)'], ['aipic', 'AI pictures for menu items'], ['wallet', 'Customer wallet (prepaid balance)'], ['callwaiter', 'Call waiter & ask for bill from the table'], ['recon', 'Swiggy & Zomato payout check'], ['tasks', 'Staff tasks & checklists'], ['dynrep', 'Report builder (make your own reports)'], ['prio', 'Priority support with a named contact'], ['expenses', 'Expenses, profit & loss'], ['roster', 'Smart staff roster (hotels, restaurants & bars)'], ['sop', 'Cleaning, hygiene & SOP checklists with photo proof']];
 const FEAT_NAME = Object.fromEntries(FEATS);
-const CORE_F = ['billing', 'orders', 'tables', 'stock', 'reports', 'expenses', 'staff', 'crm', 'platforms', 'credit', 'advance', 'batches', 'voiceord', 'aipic'], GROW_F = [...CORE_F, 'qr', 'kds', 'captain', 'tokens', 'callwaiter', 'feedback', 'loyalty', 'wallet', 'website', 'recon', 'recipes', 'attendance', 'aitips'];
+const CORE_F = ['billing', 'orders', 'tables', 'stock', 'reports', 'expenses', 'sop', 'staff', 'crm', 'platforms', 'credit', 'advance', 'batches', 'voiceord', 'aipic'], GROW_F = [...CORE_F, 'qr', 'kds', 'captain', 'tokens', 'callwaiter', 'feedback', 'loyalty', 'wallet', 'website', 'recon', 'recipes', 'attendance', 'aitips'];
 const OLD_FK = ['billing', 'orders', 'qr', 'tables', 'kds', 'stock', 'reports', 'staff', 'crm', 'loyalty', 'feedback', 'captain', 'tokens', 'website', 'kiosk', 'purchases', 'outlets'];
 const DEF_FEAT = { tv: [], full: CORE_F, growth: GROW_F, scale: [...GROW_F, 'payroll', 'tasks', 'dynrep', 'crowd', 'purchases', 'supply', 'outlets', 'kiosk', 'meals', 'aicall', 'prio', 'roster'] };
 const planRank = p => PLANS.indexOf(p);
 const planFeats = p => { const L = (config.planFeat || {})[p], D = DEF_FEAT[p] || DEF_FEAT.full; if (!Array.isArray(L)) return D; const seen = Array.isArray(config.planFeatKeys) ? config.planFeatKeys : OLD_FK; return [...L, ...D.filter(f => !seen.includes(f) && !L.includes(f))]; };
 function has(f, t = shop, s) { if (!t) return false; if (s === undefined) s = t === shop ? sub : t === (pub && pub.t) ? pub.s : null; const ad = (s && s.addons) || {}; if (ad[f] === true) return true; if (ad[f] === false) return false; if (!fitsType(f, typeOf(t))) return false; return planFeats(planOf(t)).includes(f) || adGrand(t, f); }
 const planFor = f => PLANS.find(p => planFeats(p).includes(f)) || 'scale';
-const VIEW_FEAT = { counter: 'billing', invoices: 'billing', queue: 'orders', orderqr: 'qr', qrmenu: 'qr', tables: 'tables', stock: 'stock', reports: 'reports', team: 'staff', customers: 'crm', feedback: 'feedback', captain: 'captain', captake: 'captain', tokens: 'tokens', website: 'website', kiosk: 'kiosk', purchases: 'purchases', outlets: 'outlets', platforms: 'platforms', attend: 'attendance', inventory: 'recipes', supply: 'supply', credit: 'credit', crowd: 'crowd', advance: 'advance', meals: 'meals', batches: 'batches', aicall: 'aicall', wallet: 'wallet', tasks: 'tasks', dynrep: 'dynrep', recon: 'recon', expenses: 'expenses', pnl: 'reports', roster: 'roster' };
+const VIEW_FEAT = { counter: 'billing', invoices: 'billing', queue: 'orders', orderqr: 'qr', qrmenu: 'qr', tables: 'tables', stock: 'stock', reports: 'reports', team: 'staff', customers: 'crm', feedback: 'feedback', captain: 'captain', captake: 'captain', tokens: 'tokens', website: 'website', kiosk: 'kiosk', purchases: 'purchases', outlets: 'outlets', platforms: 'platforms', attend: 'attendance', inventory: 'recipes', supply: 'supply', credit: 'credit', crowd: 'crowd', advance: 'advance', meals: 'meals', batches: 'batches', aicall: 'aicall', wallet: 'wallet', tasks: 'tasks', dynrep: 'dynrep', recon: 'recon', expenses: 'expenses', pnl: 'reports', roster: 'roster', sop: 'sop' };
 const viewOk = v => !VIEW_FEAT[v] || has(VIEW_FEAT[v]) || (v === 'outlets' && !!my.main && my.main !== shop && has('outlets', my.main, null)) || (v === 'supply' && supplyOn());
 const supplyOn = () => has('supply') || (!!my.main && has('supply', my.main, null));
 /* staff permissions */
-const PERM_VIEWS = [['queue', 'Order desk / kitchen'], ['counter', 'Billing counter'], ['captain', 'Waiter app'], ['crowd', 'Tables & waiting'], ['invoices', 'Invoices'], ['credit', 'Credit book'], ['advance', 'Advance orders'], ['meals', 'Meal plans'], ['batches', 'Batches & expiry'], ['customers', 'Customers'], ['feedback', 'Feedback'], ['stock', 'Stock'], ['reports', 'Reports'], ['attend', 'Attendance register'], ['wallet', 'Customer wallet'], ['tasks', 'Tasks & checklists'], ['expenses', 'Expenses'], ['roster', 'Staff roster']];
-const DEF_PERM = { kitchen: ['queue', 'tasks'], waiter: ['captain', 'queue', 'crowd', 'tasks'], bill: ['queue', 'counter', 'invoices', 'advance', 'wallet', 'tasks'], pack: ['queue', 'tasks'], handover: ['queue', 'tasks'], manager: ['queue', 'counter', 'captain', 'crowd', 'invoices', 'advance', 'meals', 'batches', 'customers', 'feedback', 'stock', 'reports', 'attend', 'wallet', 'tasks', 'expenses', 'roster'] };
+const PERM_VIEWS = [['queue', 'Order desk / kitchen'], ['counter', 'Billing counter'], ['captain', 'Waiter app'], ['crowd', 'Tables & waiting'], ['invoices', 'Invoices'], ['credit', 'Credit book'], ['advance', 'Advance orders'], ['meals', 'Meal plans'], ['batches', 'Batches & expiry'], ['customers', 'Customers'], ['feedback', 'Feedback'], ['stock', 'Stock'], ['reports', 'Reports'], ['attend', 'Attendance register'], ['wallet', 'Customer wallet'], ['tasks', 'Tasks & checklists'], ['expenses', 'Expenses'], ['roster', 'Staff roster'], ['sop', 'Cleaning & SOP checks']];
+const DEF_PERM = { kitchen: ['queue', 'tasks', 'sop'], waiter: ['captain', 'queue', 'crowd', 'tasks', 'sop'], bill: ['queue', 'counter', 'invoices', 'advance', 'wallet', 'tasks', 'sop'], pack: ['queue', 'tasks', 'sop'], handover: ['queue', 'tasks', 'sop'], clean: ['sop'], manager: ['queue', 'counter', 'captain', 'crowd', 'invoices', 'advance', 'meals', 'batches', 'customers', 'feedback', 'stock', 'reports', 'attend', 'wallet', 'tasks', 'expenses', 'roster', 'sop'] };
 function permOf(role) { const p = ((shop && shop.perms) || {})[role] || DEF_PERM[role] || ['queue']; const ok = p.filter(v => viewOk(v) && PERM_VIEWS.some(x => x[0] === v)); return ok.length ? ok : ['queue']; }
 const staffCan = (role, v) => { const p = permOf(role); return p.includes(v) || (v === 'captake' && p.includes('captain')); };
 /* outlets: one login, several shops (tenant ids me.id, me.id-o2, me.id-o3 …) */
@@ -1445,8 +1445,8 @@ let reg = { brand: null, logoFile: null, logoUrl: '', payQrFile: null, payQrUrl:
 let migrating = false, edit = null, slideEdit = null, readyFrom = null, rep = { key: 'week', month: monthKey(), from: '', to: '', days: null, loaded: '' };
 let bStep = 0, bT0 = Date.now(), bCur = null, bGo = true;
 const staff = () => (staffSess() || {}).name || LS.get('ssu_staff') || me.name || 'Staff';
-const ROLES = { pack: ['Packing', 'Accepts new orders and packs or prepares them'], bill: ['Payment', 'Takes payment and makes the invoice'], handover: ['Handover', 'Hands the order over with the receipt'], manager: ['Manager', 'Sees and moves every step'], kitchen: ['Kitchen', 'Sees new orders and marks them ready'], waiter: ['Waiter / service', 'Serves ready orders and takes payment at the table'] };
-const roleKeys = () => kds() ? ['kitchen', 'waiter', 'bill', 'manager'] : ['pack', 'bill', 'handover', 'manager'];
+const ROLES = { pack: ['Packing', 'Accepts new orders and packs or prepares them'], bill: ['Payment', 'Takes payment and makes the invoice'], handover: ['Handover', 'Hands the order over with the receipt'], manager: ['Manager', 'Sees and moves every step'], kitchen: ['Kitchen', 'Sees new orders and marks them ready'], waiter: ['Waiter / service', 'Serves ready orders and takes payment at the table'], clean: ['Cleaning / housekeeping', 'Does cleaning, hygiene and machine checks with photo proof'] };
+const roleKeys = () => [...(kds() ? ['kitchen', 'waiter', 'bill', 'manager'] : ['pack', 'bill', 'handover', 'manager']), ...(has('sop') ? ['clean'] : [])];
 const staffDev = () => !!LS.get('ssu_staffdev');
 const staffSess = () => { const x = LS.get('ssu_staffsess'); return x && shop && (shop.staff || []).some(m => m.id === x.id) ? x : null; };
 const pinHash = (pin, id) => h32('stp:' + id + ':' + pin);
@@ -3185,6 +3185,349 @@ document.addEventListener('change', e => { const el = e.target; if (!el || !shop
 #aehelp{position:fixed;right:12px;bottom:14px;z-index:54;display:flex;align-items:center;gap:6px;border-radius:999px;padding:10px 14px;background:#fff;color:#b91c1c;font-weight:700;border:1px solid #fecaca;box-shadow:0 8px 24px rgba(0,0,0,.18)}
 @media(max-width:600px){#aehelp span,#abhome span{display:none}}@media print{#aehelp{display:none!important}}
 table.ros td,table.ros th{text-align:center;padding:4px}.rcell{width:100%;min-height:52px;border-radius:10px;font-size:13px;display:grid;padding:4px}.rcell span{font-size:11px;opacity:.8}.rcell.mor{background:#fef3c7;border-color:#fcd34d}.rcell.eve{background:#e0e7ff;border-color:#a5b4fc}.rcell.off{background:#f4f4f5;color:#71717a}`; document.head.appendChild(st); })();
+/* ---------- Batch AF: cleaning, hygiene & SOP checklists with photo proof ---------- */
+let sopD = null, sopDay = {}, sopIss = null, sopTab = 'today', sopRun = null, sopEd = null, sopMon = {}, sopRec = { m: '', lid: 'all' }, sopOut = null, sopSub = '', sopUnsub = [];
+const SOP_AREAS = [['open', '🌅', 'Opening'], ['close', '🌙', 'Closing'], ['kitchen', '🍳', 'Kitchen'], ['fridge', '🧊', 'Fridge / chiller'], ['freezer', '❄️', 'Freezer'], ['ac', '🌬️', 'AC'], ['washroom', '🚻', 'Washroom'], ['dining', '🍽️', 'Dining / floor'], ['counter', '🧾', 'Counter & shelves'], ['store', '📦', 'Store room'], ['water', '💧', 'Water / RO / tank'], ['safety', '🧯', 'Fire & safety'], ['pest', '🐜', 'Pest control'], ['delivery', '🚚', 'Deliveries'], ['equip', '⚙️', 'Machines'], ['other', '🧹', 'Other']];
+const sopArea = k => SOP_AREAS.find(x => x[0] === k) || SOP_AREAS[SOP_AREAS.length - 1];
+const SOP_PROOF = [['tick', 'Tick'], ['photo', 'Photo'], ['temp', 'Temperature °C'], ['num', 'Reading (number)'], ['note', 'Short note']];
+const SOP_FREQ = [['daily', 'Every day'], ['weekly', 'Some days of the week'], ['monthly', 'Once a month'], ['event', 'When needed (on an event)'], ['once', 'One time only']];
+const SOP_GRACE = 60 * 60e3;
+/* ready-made checklists: [id, name, area, freq, steps[[text, proof, how, min, max, unit]], food?] */
+const SOP_TPL = [
+  ['open', 'Morning opening', 'open', { t: 'daily', at: ['08:00'] }, [['Switch on lights, fans and music', 'tick', 'Check every switch board. Report any light not working.'], ['Sweep and mop the floor', 'photo', 'Sweep corners and under tables first, then mop with floor cleaner. Photo of the clean floor.'], ['Wipe counters, tables and chairs', 'photo', 'Use a clean wet cloth with sanitiser, then a dry cloth.'], ['Washroom stocked (soap, tissue, water)', 'tick', ''], ['Dustbins empty with a new bag', 'tick', '']]],
+  ['fridge', 'Fridge / chiller check', 'fridge', { t: 'daily', at: ['09:00', '21:00'] }, [['Read the fridge thermometer', 'temp', 'Should be between 0 and 5 °C. If higher, tell the manager at once.', 0, 5, '°C'], ['Throw out expired or spoiled food', 'tick', 'Check labels. Old stock in front (first in, first out).'], ['Food covered and labelled with date', 'tick', ''], ['Wipe shelves, door and rubber seal', 'photo', 'Photo with the door open showing clean shelves.']], 1],
+  ['freezer', 'Freezer check', 'freezer', { t: 'daily', at: ['09:00'] }, [['Read the freezer thermometer', 'temp', 'Should be −18 °C or colder.', -30, -18, '°C'], ['No ice build-up more than 1 cm', 'tick', 'Defrost if ice is thick.'], ['Photo of the inside', 'photo', '']], 1],
+  ['kitchen', 'Kitchen closing clean', 'kitchen', { t: 'daily', at: ['22:30'] }, [['Clean stove, burners and tandoor', 'photo', 'Degrease with hot soapy water. No food left on burners.'], ['Wash and dry all utensils', 'tick', ''], ['Clean chopping boards (veg and non-veg separate)', 'tick', 'Green board for veg, red for non-veg. Sanitise and stand them up to dry.'], ['Mop kitchen floor and clean drains', 'photo', 'Remove food from drain covers.'], ['Garbage taken out, bins washed', 'tick', '']], 1],
+  ['close', 'Closing check', 'close', { t: 'daily', at: ['23:00'] }, [['Gas cylinder and stove knobs off', 'photo', 'Photo of the regulator in the OFF position.'], ['AC, lights and fans off', 'tick', ''], ['Fridge doors closed properly', 'tick', ''], ['Doors and shutter locked', 'photo', 'Photo of the lock.']]],
+  ['wash', 'Washroom clean', 'washroom', { t: 'daily', at: ['10:00', '14:00', '18:00'] }, [['Clean toilet and wash basin', 'photo', 'Use toilet cleaner and a brush. Wipe the seat dry.'], ['Refill soap, tissue and hand towels', 'tick', ''], ['Floor dry, bin emptied', 'tick', '']]],
+  ['ac', 'AC filter cleaning', 'ac', { t: 'monthly', md: 1, at: ['11:00'] }, [['Switch off the AC at the switch', 'tick', 'Never open the AC while it is on.'], ['Photo of the filter before cleaning', 'photo', ''], ['Wash filters with water, dry in shade', 'tick', 'No hot water or harsh brushes.'], ['Photo of the clean filter fitted back', 'photo', ''], ['Cooling and drain water OK', 'tick', 'If water drips inside or cooling is weak, report it.']]],
+  ['hood', 'Exhaust hood & chimney filter', 'kitchen', { t: 'weekly', wd: [0], at: ['16:00'] }, [['Soak and degrease hood filters', 'photo', 'Soak in hot water with degreaser for 20 minutes.'], ['Wipe hood inside and outside', 'tick', ''], ['Photo of the clean hood', 'photo', '']], 1],
+  ['deep', 'Weekly deep clean', 'dining', { t: 'weekly', wd: [1], at: ['15:00'] }, [['Clean fans, lights and walls', 'photo', ''], ['Move furniture and clean under it', 'tick', ''], ['Clean windows and glass doors', 'photo', ''], ['Dust shelves, boards and display', 'tick', '']]],
+  ['water', 'Water purifier (RO) check', 'water', { t: 'weekly', wd: [1], at: ['10:00'] }, [['TDS reading of drinking water', 'num', 'Use the TDS meter. Below 150 is good.', 0, 150, 'ppm'], ['RO and dispenser outside wiped', 'tick', '']]],
+  ['tank', 'Water tank cleaning', 'water', { t: 'monthly', md: 10, at: ['10:00'] }, [['Tank emptied, scrubbed and rinsed', 'photo', ''], ['Lid closed tightly', 'tick', '']]],
+  ['pest', 'Pest control', 'pest', { t: 'monthly', md: 15, at: ['15:00'] }, [['Pest control done by vendor', 'tick', ''], ['Vendor name and chemicals used', 'note', ''], ['Photo of the service card', 'photo', '']]],
+  ['fire', 'Fire extinguisher & safety check', 'safety', { t: 'monthly', md: 5, at: ['11:00'] }, [['Pressure needle in the green zone', 'photo', 'Photo of the gauge on every extinguisher.'], ['Refill / expiry date', 'note', 'Write the date on the tag.'], ['Exit path clear, first-aid box stocked', 'tick', '']]],
+  ['grease', 'Drains & grease trap', 'kitchen', { t: 'weekly', wd: [4], at: ['16:00'] }, [['Grease trap emptied and cleaned', 'photo', ''], ['All drains flowing', 'tick', '']], 1],
+  ['deliv', 'Delivery arrival check', 'delivery', { t: 'event', at: [] }, [['Chilled items temperature', 'temp', 'Should be 5 °C or colder. Reject if warm.', -30, 5, '°C'], ['Packing not torn, no pests', 'photo', 'Photo of the goods.'], ['Expiry dates OK', 'tick', ''], ['Supplier and bill number', 'note', '']], 1],
+  ['shelf', 'Shelf dusting & expiry check', 'counter', { t: 'weekly', wd: [3], at: ['11:00'] }, [['Dust shelves and products', 'photo', ''], ['Remove items near expiry', 'tick', 'Move items expiring in 7 days to the front or the offer basket.']]],
+  ['tools', 'Tools sterilised', 'equip', { t: 'daily', at: ['09:30'] }, [['Combs, scissors and razors sterilised', 'photo', 'Wash, then UV box or barbicide for 10 minutes.'], ['Fresh towels and capes', 'tick', ''], ['Chairs and mirrors wiped', 'tick', '']], 2]
+];
+const sopFood = () => ['restaurant', 'bakery_cafe', 'sweet_shop', 'juice_icecream', 'bar_brewery'].includes(typeOf(shop));
+const sopTplFor = () => SOP_TPL.filter(t => t[5] === 2 ? typeOf(shop) === 'salon' : t[5] === 1 ? sopFood() : t[0] !== 'shelf' || !sopFood());
+const sopAdmin = () => ['owner', 'manager'].includes(abRole());
+const sopLists = () => ((sopD && sopD.lists) || []).filter(L => L.on !== false);
+const sopDue = (day, hm) => { const [h, m] = String(hm || '09:00').split(':').map(Number); const d = new Date(day + 'T00:00:00'); d.setHours(h || 0, m || 0, 0, 0); return d.getTime(); };
+function sopSlots(L, day) {
+  const f = L.f || {}, d = new Date(day + 'T12:00:00'), at = (f.at && f.at.length ? f.at : ['09:00']);
+  if (L.c && isoDay(L.c) > day) return [];
+  let on = false;
+  if (f.t === 'daily') on = true;
+  else if (f.t === 'weekly') on = (f.wd || []).includes(d.getDay());
+  else if (f.t === 'monthly') { const last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(); on = d.getDate() === Math.min(+f.md || 1, last); }
+  else if (f.t === 'once') on = f.on === day;
+  return on ? at.map(a => ({ slot: a.replace(':', ''), due: sopDue(day, a), at: a })) : [];
+}
+const sopMine = L => { if (sopAdmin()) return true; const ss = staffSess() || (me && me.staff) || {}, w = L.who || 'all'; return w === 'all' || w === 'r:' + abRole() || w === 's:' + ss.id; };
+const sopWhoLab = w => !w || w === 'all' ? 'Everyone' : w.startsWith('r:') ? ((ROLES[w.slice(2)] || [w.slice(2)])[0]) : (((shop.staff || []).find(m => 's:' + m.id === w) || {}).name || 'Staff');
+const sopRuns = day => ((sopDay[day] || {}).runs) || {};
+function sopToday(day = isoDay()) {
+  const R = sopRuns(day), out = [], now = Date.now();
+  for (const L of sopLists()) {
+    if (!sopMine(L)) continue;
+    for (const s of sopSlots(L, day)) { const k = L.id + '_' + s.slot, r = R[k]; out.push({ L, k, ...s, r, st: r && r.st !== 'redo' ? (r.fl && r.fl.length && !(r.rv && r.rv.ok) ? 'flag' : 'done') : now > s.due + SOP_GRACE ? 'late' : now > s.due - 30 * 60e3 ? 'now' : 'later' }); }
+    for (const [k, r] of Object.entries(R)) if (r.lid === L.id && /_e/.test(k)) out.push({ L, k, slot: r.slot, due: r.at, r, st: r.st === 'redo' ? 'late' : (r.fl && r.fl.length && !(r.rv && r.rv.ok)) ? 'flag' : 'done', ev: 1 });
+  }
+  return out.sort((a, b) => (a.st === 'done') - (b.st === 'done') || a.due - b.due);
+}
+/* ---- loading & live updates ---- */
+const sopRef = p => db.doc('tenants/' + shop.uid + '/tasks/' + p);
+function sopWatch() {
+  try {
+    if (!shop || !shop.uid || !db || !has('sop')) return; const day = isoDay(), key = shop.uid + '|' + day;
+    if (sopSub === key) return; sopUnsub.forEach(f => { try { f(); } catch (e) {} }); sopUnsub = []; sopSub = key;
+    const kick = () => { if (view === 'sop') soft(); };
+    sopUnsub.push(sopRef('sop').onSnapshot(s => { sopD = s.exists ? s.data() : { lists: [] }; kick(); }, () => {}));
+    sopUnsub.push(sopRef('sopd-' + day).onSnapshot(s => { const old = sopDay[day]; sopDay[day] = s.exists ? s.data() : { runs: {} }; if (sopMon[day.slice(0, 7)] && s.exists) sopMon[day.slice(0, 7)][day] = clone(sopDay[day]); sopAlert(old, sopDay[day]); kick(); }, () => {}));
+    sopUnsub.push(sopRef('sopiss').onSnapshot(s => { const old = sopIss; sopIss = s.exists ? s.data() : { list: [] }; sopIssAlert(old, sopIss); kick(); }, () => {}));
+  } catch (e) {}
+}
+function sopAlert(old, nw) {
+  if (!old || !sopAdmin() || abRole() === 'clean') return; const O = old.runs || {};
+  for (const [k, r] of Object.entries(nw.runs || {})) {
+    if (O[k] && O[k].at === r.at) continue; if (r.st === 'redo' || r.bid === ((staffSess() || {}).id || 'owner')) continue;
+    if (r.fl && r.fl.length) abPopShow('rdy', 'Needs a look', [`<b>${esc(sopArea(r.a)[1] + ' ' + r.n)}</b><div class="mute small">by ${esc(r.by)} · ${esc(tm(r.at))}</div><div class="small" style="color:#b45309">${r.fl.map(esc).join('<br>')}</div>`]);
+    else toast('🧹 ' + r.n + ' done by ' + r.by);
+  }
+}
+function sopIssAlert(old, nw) {
+  if (!old || !sopAdmin() || abRole() === 'clean') return; const seen = new Set((old.list || []).map(x => x.id));
+  for (const x of (nw.list || [])) if (!seen.has(x.id) && x.st === 'open') abPopShow('rdy', 'Problem reported', [`<b>${esc(sopArea(x.a)[1] + ' ' + x.txt)}</b><div class="mute small">by ${esc(x.by)} · ${esc(tm(x.at))}</div>`]);
+}
+async function sopMonth(m, force) {
+  if (sopMon[m] && !force) return sopMon[m];
+  const q = await db.collection('tenants/' + shop.uid + '/tasks').where('sm', '==', m).get(); const D = {};
+  q.docs.forEach(s => { const x = s.data(); if (x && x.day) D[x.day] = x; }); const td = isoDay(); if (td.slice(0, 7) === m && sopDay[td] && sopDay[td].runs) D[td] = clone(sopDay[td]); sopMon[m] = D; return D;
+}
+/* ---- photo: shrink, brightness, fingerprint ---- */
+async function sopPic(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const im = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('Could not read the photo')); i.src = url; });
+    const s = Math.min(1, 640 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * s); c.height = Math.round(im.naturalHeight * s);
+    const x = c.getContext('2d'); x.drawImage(im, 0, 0, c.width, c.height); let d = c.toDataURL('image/webp', .55); if (!/^data:image\/webp/.test(d)) d = c.toDataURL('image/jpeg', .6);
+    const t = document.createElement('canvas'); t.width = 8; t.height = 8; const tx = t.getContext('2d'); tx.drawImage(im, 0, 0, 8, 8); const px = tx.getImageData(0, 0, 8, 8).data, g = [];
+    for (let i = 0; i < 64; i++) g.push(.299 * px[i * 4] + .587 * px[i * 4 + 1] + .114 * px[i * 4 + 2]);
+    const avg = g.reduce((a, b) => a + b, 0) / 64; let h = ''; for (let i = 0; i < 64; i += 4) h += (((g[i] > avg) << 3) | ((g[i + 1] > avg) << 2) | ((g[i + 2] > avg) << 1) | (g[i + 3] > avg)).toString(16);
+    return { d, h, lum: Math.round(avg) };
+  } finally { URL.revokeObjectURL(url); }
+}
+const sopHam = (a, b) => { let n = 0; for (let i = 0; i < 16; i++) { let x = parseInt(a[i], 16) ^ parseInt(b[i], 16); while (x) { n += x & 1; x >>= 1; } } return n; };
+/* ---- the page ---- */
+function vSop() {
+  sopWatch(); const adm = sopAdmin(), T = [['today', 'Today'], ...(adm ? [['lists', 'Checklists'], ['records', 'Records'], ['perf', 'Team performance']] : []), ['issues', 'Problems' + ((sopIss && (sopIss.list || []).filter(x => x.st === 'open').length) ? ' (' + sopIss.list.filter(x => x.st === 'open').length + ')' : '')]];
+  if (!adm && !['today', 'issues'].includes(sopTab)) sopTab = 'today';
+  const body = !sopD ? '<div class="card"><p class="mute" style="margin:0">Loading…</p></div>' : sopTab === 'lists' ? sopListsPg() : sopTab === 'records' ? sopRecPg() : sopTab === 'perf' ? sopPerfPg() : sopTab === 'issues' ? sopIssPg() : sopTodayPg();
+  return `<div class="row" style="margin-bottom:4px"><h1 style="margin:0">Cleaning &amp; SOP checks</h1><span class="spacer"></span>${adm ? '' : `<button class="sm" data-act="sopiss">⚠️ Report a problem</button>`}</div>
+  <p class="sub">${adm ? 'Make the checklist once. It reaches the right person every day. They finish it with photo proof and readings, the app checks it, and you see every record here.' : 'Your cleaning and hygiene jobs for today. Tap a job, follow each step and add the photo or reading it asks for.'}</p>
+  <div class="chips">${T.map(([k, n]) => `<button class="chip ${sopTab === k ? 'on' : ''}" data-act="soptab" data-k="${k}">${esc(n)}</button>`).join('')}</div>${body}`;
+}
+function sopTodayPg() {
+  const L = sopToday(), adm = sopAdmin(), c = { todo: L.filter(x => ['now', 'later'].includes(x.st)).length, done: L.filter(x => x.st === 'done' || x.st === 'flag').length, late: L.filter(x => x.st === 'late').length, flag: L.filter(x => x.st === 'flag').length };
+  const ev = sopLists().filter(x => (x.f || {}).t === 'event' && sopMine(x)), pct = L.length ? Math.round(c.done * 100 / L.length) : 0;
+  const tag = { done: '<span class="pill ok">✓ Done</span>', flag: '<span class="pill warn">⚠ Needs a look</span>', late: '<span class="pill bad">Overdue</span>', now: '<span class="pill acc">Due now</span>', later: '<span class="pill">Later</span>' };
+  return `<div class="kpis">${kpiCard('Done today', c.done + ' of ' + L.length, pct + '%', 'check', 'green')}${kpiCard('To do', c.todo, '', 'clock', 'blue')}${kpiCard('Overdue', c.late, c.late ? 'Remind them' : 'All on time', 'alert', c.late ? 'rose' : 'slate')}${adm ? kpiCard('Need a look', c.flag, 'Auto-checked', 'star', 'violet') : ''}</div>
+  ${!sopLists().length ? `<div class="card"><p style="margin:0 0 8px"><b>No checklists yet.</b></p><p class="mute" style="margin:0 0 10px">${adm ? 'Start with ready-made ones (opening, fridge temperature, kitchen closing, washroom, AC filters, pest control, fire safety) and change them as you like.' : 'Your manager has not set any checklists yet.'}</p>${adm ? '<button class="pri" data-act="soptab" data-k="lists">Add checklists</button>' : ''}</div>` : ''}
+  ${(sopIss && (sopIss.list || []).filter(x => x.st === 'open').length && adm) ? `<div class="card" style="border-left:4px solid #f59e0b"><b>⚠️ ${sopIss.list.filter(x => x.st === 'open').length} open problem(s)</b> <button class="sm" data-act="soptab" data-k="issues">See</button></div>` : ''}
+  <div class="sopgrid">${L.map(x => { const a = sopArea(x.L.a); return `<div class="card sopc ${x.st}"><div class="row" style="gap:8px"><span class="sopico">${a[1]}</span><div style="flex:1;min-width:0"><b>${esc(x.L.n)}</b><div class="mute small">${x.ev ? 'Started ' + esc(tm(x.due)) : 'Due ' + esc(tm(x.due))} · ${(x.L.steps || []).length} steps${adm ? ' · ' + esc(sopWhoLab(x.L.who)) : ''}</div></div>${tag[x.st]}</div>
+    ${x.r && x.r.st !== 'redo' ? `<div class="small" style="margin-top:6px">${esc(x.r.by)} · ${esc(tm(x.r.at))}${x.r.np ? ' · 📷 ' + x.r.np : ''}${x.r.fl && x.r.fl.length ? `<div style="color:#b45309">${x.r.fl.map(esc).join('<br>')}</div>` : ''}${x.r.rv ? `<div class="mute">${x.r.rv.ok ? '✓ Checked by ' + esc(x.r.rv.by) : ''}</div>` : ''}</div>` : x.r && x.r.st === 'redo' ? `<div class="small" style="color:#b91c1c;margin-top:6px">Redo asked${x.r.rv && x.r.rv.note ? ': ' + esc(x.r.rv.note) : ''}</div>` : ''}
+    <div class="row" style="gap:6px;margin-top:8px">${x.r && x.r.st !== 'redo' ? `<button class="sm" data-act="sopsee" data-day="${isoDay()}" data-k="${esc(x.k)}">See proof</button>` : `<button class="sm ${x.st === 'late' || x.st === 'now' ? 'pri' : ''}" data-act="sopgo" data-lid="${esc(x.L.id)}" data-slot="${esc(x.slot)}" data-due="${x.due}" data-k="${esc(x.k)}">Start</button>`}${adm && !x.r && x.st === 'late' ? `<button class="sm" data-act="sopremind" data-lid="${esc(x.L.id)}" data-due="${x.due}">📲 Remind</button>` : ''}</div></div>`; }).join('')}</div>
+  ${ev.length ? `<h2>When needed</h2><div class="card row" style="gap:8px;flex-wrap:wrap">${ev.map(x => `<button data-act="sopgo" data-lid="${esc(x.id)}" data-slot="e" data-due="0">${sopArea(x.a)[1]} ${esc(x.n)}</button>`).join('')}</div>` : ''}
+  ${adm ? sopOutletsBox() : ''}`;
+}
+/* run sheet */
+function sopRunSheet() {
+  const R = sopRun, L = sopLists().find(x => x.id === R.lid) || (sopD.lists || []).find(x => x.id === R.lid); if (!L) return '<p>Checklist not found.</p>';
+  return `<h2 style="margin-top:0">${sopArea(L.a)[1]} ${esc(L.n)}</h2><p class="mute small" style="margin-top:-6px">${R.slot === 'e' ? 'Started now' : 'Due ' + esc(tm(R.due))}${R.redo ? ' · <b style="color:#b91c1c">Redo: ' + esc(R.redo) + '</b>' : ''}</p>
+  <div class="soprun">${(L.steps || []).map((s, i) => { const v = R.v[s.id], ph = R.ph[s.id], bad = (s.p === 'temp' || s.p === 'num') && v !== undefined && v !== '' && ((s.min !== undefined && s.min !== '' && +v < +s.min) || (s.max !== undefined && s.max !== '' && +v > +s.max));
+    return `<div class="sopstep"><div class="row" style="gap:8px;align-items:flex-start"><span class="sopn">${i + 1}</span><div style="flex:1"><b>${esc(s.t)}</b>${s.ref ? `<div class="mute small">How: ${esc(s.ref)}</div>` : ''}
+    ${s.p === 'tick' ? `<label class="row small" style="gap:6px;margin-top:6px"><input type="checkbox" class="sopin" data-sid="${s.id}" ${R.tk[s.id] ? 'checked' : ''}> Done</label>` : ''}
+    ${s.p === 'photo' ? `<div class="row" style="gap:8px;margin-top:6px;align-items:center"><label class="btn sm ${ph ? '' : 'acc'}" style="cursor:pointer">📷 ${ph ? 'Retake' : 'Take photo'}<input type="file" accept="image/*" capture="environment" class="soppic" data-sid="${s.id}" hidden></label>${ph ? `<img src="${ph.d}" class="sopth" alt="">${ph.lum < 40 ? '<span class="small" style="color:#b45309">Too dark, retake with light</span>' : ''}` : '<span class="mute small">Photo needed</span>'}</div>` : ''}
+    ${s.p === 'temp' || s.p === 'num' ? `<div class="row" style="gap:6px;margin-top:6px;align-items:center"><input type="number" step="0.1" inputmode="decimal" class="sopin" data-sid="${s.id}" value="${v ?? ''}" style="width:110px;${bad ? 'border-color:#dc2626' : ''}"> <span class="small">${esc(s.u || (s.p === 'temp' ? '°C' : ''))}</span><span class="mute small">${s.min !== undefined && s.min !== '' || s.max !== undefined && s.max !== '' ? 'OK: ' + (s.min ?? '…') + ' to ' + (s.max ?? '…') : ''}</span><span class="small sopbad" data-sid="${s.id}" style="color:#dc2626">${bad ? 'Out of range: tell the manager' : ''}</span></div>` : ''}
+    ${s.p === 'note' ? `<input class="sopin" data-sid="${s.id}" data-k="note" value="${esc(R.nt[s.id] || '')}" maxlength="140" placeholder="Write here" style="margin-top:6px;width:100%">` : ''}</div></div></div>`; }).join('')}</div>
+  <label class="f" style="margin-top:8px">Anything wrong? (optional)<input id="sop-prob" maxlength="160" placeholder="For example: fridge door seal is torn" value="${esc(R.prob || '')}"></label>
+  <div class="row" style="gap:8px;margin-top:12px"><button class="pri" data-act="sopsave">Submit with proof</button><button class="ghost" data-act="sopclose">Cancel</button></div>`;
+}
+function sopCheck(L, R, at) {
+  const fl = [];
+  for (const s of L.steps || []) {
+    const v = R.v[s.id];
+    if ((s.p === 'temp' || s.p === 'num') && v !== undefined && v !== '' && ((s.min !== undefined && s.min !== '' && +v < +s.min) || (s.max !== undefined && s.max !== '' && +v > +s.max))) fl.push(`${s.t}: ${v}${s.u || (s.p === 'temp' ? ' °C' : '')} (should be ${s.min ?? '…'} to ${s.max ?? '…'})`);
+    const ph = R.ph[s.id]; if (ph && ph.lum < 40) fl.push(`${s.t}: photo too dark`);
+    if (ph && ph.dup) fl.push(`${s.t}: same photo as ${dtIso(ph.dup)}`);
+  }
+  if (R.slot !== 'e' && R.due && at > R.due + SOP_GRACE) fl.push('Done late (due ' + tm(R.due) + ')');
+  const n = (L.steps || []).length; if (n >= 3 && at - R.t0 < n * 4000) fl.push('Finished very fast (' + Math.round((at - R.t0) / 1000) + ' seconds)');
+  if (R.prob) fl.push('Problem: ' + R.prob);
+  return fl;
+}
+async function sopSave(b) {
+  const R = sopRun, L = (sopD.lists || []).find(x => x.id === R.lid); if (!L) return; R.prob = ((document.getElementById('sop-prob') || {}).value || '').trim();
+  for (const s of L.steps || []) {
+    if (s.p === 'tick' && !R.tk[s.id]) return toast('Tick step: ' + s.t);
+    if (s.p === 'photo' && !R.ph[s.id]) return toast('Photo needed: ' + s.t);
+    if ((s.p === 'temp' || s.p === 'num') && (R.v[s.id] === undefined || R.v[s.id] === '')) return toast('Reading needed: ' + s.t);
+    if (s.p === 'note' && !(R.nt[s.id] || '').trim()) return toast('Write: ' + s.t);
+  }
+  b.disabled = true; b.textContent = 'Saving…';
+  try {
+    const day = R.day, at = Date.now(), ss = staffSess() || (me && me.staff) || null, key = R.slot === 'e' ? R.lid + '_e' + at.toString(36) : R.lid + '_' + R.slot;
+    let H = {}; try { const hs = await sopRef('soph').get(); H = (hs.exists && hs.data().h) || {}; } catch (e) {}
+    for (const [sid, ph] of Object.entries(R.ph)) { const old = (H[R.lid + '_' + sid] || []).find(z => z[1] !== day && sopHam(z[0], ph.h) <= 2); if (old) ph.dup = old[1]; }
+    const fl = sopCheck(L, R, at); let geo = null;
+    if (shop.sopGeo !== false && navigator.geolocation) geo = await new Promise(ok => { try { navigator.geolocation.getCurrentPosition(p => ok([+p.coords.latitude.toFixed(5), +p.coords.longitude.toFixed(5), Math.round(p.coords.accuracy)]), () => ok(null), { timeout: 3500, maximumAge: 120000 }); } catch (e) { ok(null); } });
+    const np = Object.keys(R.ph).length;
+    if (np) await sopRef('sopp-' + day + '-' + key).set({ day, k: key, ph: Object.fromEntries(Object.entries(R.ph).map(([k, v]) => [k, v.d])) });
+    const run = { lid: L.id, n: L.n, a: L.a, slot: R.slot, due: R.due || at, at, by: ss ? ss.name : (me.name || 'Owner'), bid: ss ? ss.id : 'owner', dur: Math.round((at - R.t0) / 1000), st: fl.length ? 'flag' : 'ok', fl, v: R.v, nt: R.nt, tk: R.tk, hs: Object.fromEntries(Object.entries(R.ph).map(([k, v]) => [k, v.h])), np, geo, pts: Math.max(1, (R.slot === 'e' || at <= (R.due || at) + SOP_GRACE ? 10 : 5) - 2 * fl.length) };
+    await withLease(sopRef('sopd-' + day), d => { d.sm = day.slice(0, 7); d.day = day; d.runs = d.runs || {}; if (R.oldKey && R.oldKey !== key) delete d.runs[R.oldKey]; d.runs[key] = run; sopDay[day] = clone(d); });
+    if (np) withLease(sopRef('soph'), d => { d.h = d.h || {}; for (const [sid, ph] of Object.entries(R.ph)) { const k = R.lid + '_' + sid; d.h[k] = [[ph.h, day], ...(d.h[k] || []).filter(z => z[1] !== day)].slice(0, 20); } }).catch(() => {});
+    if (R.prob) await sopIssAdd(L.a, R.prob + ' (' + L.n + ')', null).catch(() => {});
+    if (fl.length && shop.sopAlertPh && typeof notifyText === 'function' && waMode() === 'auto') try { notifyText(shop.sopAlertPh, `${shop.name}: ${L.n} by ${run.by} needs a look. ${fl.join('; ')}`); } catch (e) {}
+    delete sopMon[day.slice(0, 7)]; sopRun = null; closeModal(); toast(fl.length ? '⚠ Saved. The manager will have a look.' : '✅ Done. Thank you!'); render();
+  } catch (e) { b.disabled = false; b.textContent = 'Submit with proof'; toast('Not saved: ' + e.message); }
+}
+async function sopIssAdd(a, txt, ph) {
+  const ss = staffSess() || (me && me.staff) || null, id = uid();
+  if (ph) await sopRef('sopi-' + id).set({ ph });
+  await withLease(sopRef('sopiss'), d => { d.list = [{ id, at: Date.now(), by: ss ? ss.name : (me.name || 'Owner'), a, txt, ph: !!ph, st: 'open' }, ...(d.list || [])].slice(0, 200); sopIss = clone(d); });
+}
+async function sopSee(day, k) {
+  const D = day === isoDay() ? sopDay[day] : ((sopMon[day.slice(0, 7)] || {})[day]); const r = ((D || {}).runs || {})[k]; if (!r) return;
+  const L = (sopD.lists || []).find(x => x.id === r.lid) || { steps: [] }; let P = {};
+  openModal(`<p class="mute">Loading proof…</p>`, true);
+  if (r.np) try { const s = await sopRef('sopp-' + day + '-' + k).get(); P = (s.exists && s.data().ph) || {}; } catch (e) {}
+  const adm = sopAdmin();
+  openModal(`<h2 style="margin-top:0">${sopArea(r.a)[1]} ${esc(r.n)}</h2><p class="mute small" style="margin-top:-6px">${esc(dtIso(day))} · done by <b>${esc(r.by)}</b> at ${esc(tm(r.at))}${r.slot !== 'e' ? ' (due ' + esc(tm(r.due)) + ')' : ''} · took ${Math.max(1, Math.round((r.dur || 0) / 60))} min${r.geo ? ` · <a href="https://maps.google.com/?q=${r.geo[0]},${r.geo[1]}" target="_blank" rel="noopener">📍 location</a>` : ''}</p>
+  ${r.fl && r.fl.length ? `<div class="card" style="border-left:4px solid #f59e0b;margin:6px 0"><b>Auto check</b><div class="small">${r.fl.map(esc).join('<br>')}</div></div>` : '<div class="card" style="border-left:4px solid #16a34a;margin:6px 0"><b>Auto check: all good</b><div class="small mute">All steps done, readings in range, photos clear and new, on time.</div></div>'}
+  <div class="soprun">${(L.steps || []).map((s, i) => `<div class="sopstep"><div class="row" style="gap:8px;align-items:flex-start"><span class="sopn">${i + 1}</span><div style="flex:1"><b>${esc(s.t)}</b><div class="small">${s.p === 'tick' ? (r.tk && r.tk[s.id] ? '✓ Done' : '—') : s.p === 'photo' ? (P[s.id] ? `<a href="${P[s.id]}" target="_blank"><img src="${P[s.id]}" class="sopbig" alt=""></a>` : '<span class="mute">No photo</span>') : s.p === 'note' ? esc((r.nt || {})[s.id] || '—') : esc(String((r.v || {})[s.id] ?? '—')) + ' ' + esc(s.u || (s.p === 'temp' ? '°C' : ''))}</div></div></div></div>`).join('')}</div>
+  ${r.rv ? `<p class="small mute">${r.rv.ok ? '✓ Checked by ' + esc(r.rv.by) + ' · ' + esc(tm(r.rv.at)) : ''}</p>` : ''}
+  <div class="row" style="gap:8px;margin-top:10px">${adm ? `<button class="pri" data-act="sopok" data-day="${day}" data-k="${esc(k)}">✓ Looks good</button><button data-act="sopredo" data-day="${day}" data-k="${esc(k)}">↺ Ask to redo</button>` : ''}<button class="ghost" data-act="sopclose">Close</button></div>`, true);
+}
+/* ---- checklists (admin) ---- */
+function sopListsPg() {
+  const all = (sopD.lists || []), have = new Set(all.map(x => x.tpl).filter(Boolean)), tpl = sopTplFor().filter(t => !have.has(t[0])), cl = (shop.staff || []).filter(m => m.role === 'clean');
+  return `<div class="row" style="gap:8px;margin:10px 0"><button class="pri" data-act="sopnew">+ New checklist</button>${tpl.length ? '<button data-act="soptpl">Add ready-made checklists</button>' : ''}</div>
+  ${!cl.length ? `<div class="card" style="border-left:4px solid #0ea5e9"><b>Tip:</b> add your cleaning staff in <a href="#team">Staff logins</a> with the role <b>Cleaning / housekeeping</b>. They log in with their PIN and see only their cleaning jobs.</div>` : ''}
+  ${all.length ? `<div class="card scroll"><table><thead><tr><th>Checklist</th><th>How often</th><th>Who</th><th class="r">Steps</th><th></th></tr></thead><tbody>${all.map(L => `<tr style="${L.on === false ? 'opacity:.5' : ''}"><td>${sopArea(L.a)[1]} <b>${esc(L.n)}</b></td><td class="small">${esc(sopFreqLab(L.f))}</td><td class="small">${esc(sopWhoLab(L.who))}</td><td class="r">${(L.steps || []).length}</td><td class="nw"><button class="sm" data-act="sopedit" data-id="${L.id}">Edit</button> <button class="sm ghost" data-act="sopon" data-id="${L.id}">${L.on === false ? 'Turn on' : 'Pause'}</button> <button class="sm ghost" data-act="sopdel" data-id="${L.id}">Delete</button></td></tr>`).join('')}</tbody></table></div>` : '<div class="card"><p class="mute" style="margin:0">No checklists yet.</p></div>'}
+  <h2>Alerts &amp; settings</h2><div class="card grid2"><label class="f">Your WhatsApp number for alerts<input id="sop-aph" inputmode="tel" maxlength="14" value="${esc(shop.sopAlertPh || '')}" placeholder="98xxxxxxxx"><span class="mute small">Gets a message when a check needs a look (needs automatic WhatsApp in Settings). You also get a pop-up in the app.</span></label>
+  <label class="f">Location on each record<select id="sop-geo"><option value="1" ${shop.sopGeo !== false ? 'selected' : ''}>Save the location (geotag)</option><option value="0" ${shop.sopGeo === false ? 'selected' : ''}>Do not save</option></select></label>
+  ${(shop.staff || []).length ? `<div style="grid-column:1/-1"><b class="small">Staff WhatsApp numbers (for reminders)</b><div class="grid2" style="margin-top:6px">${(shop.staff || []).map(m => `<label class="f small">${esc(m.name)} · ${esc((ROLES[m.role] || [m.role])[0])}<input class="sopph" data-id="${m.id}" inputmode="tel" maxlength="14" value="${esc((shop.sopPh || {})[m.id] || '')}"></label>`).join('')}</div></div>` : ''}
+  <div><button class="pri" data-act="sopset">Save settings</button></div></div>`;
+}
+const sopFreqLab = f => { f = f || {}; const at = (f.at || []).map(a => tm(sopDue(isoDay(), a))).join(', '); return f.t === 'daily' ? 'Every day' + (at ? ' · ' + at : '') : f.t === 'weekly' ? (f.wd || []).map(i => WDN[i].slice(0, 3)).join(', ') + (at ? ' · ' + at : '') : f.t === 'monthly' ? 'Monthly on ' + (f.md || 1) + (at ? ' · ' + at : '') : f.t === 'once' ? 'Once on ' + dtIso(f.on) : 'When needed'; };
+function sopTplSheet() {
+  const have = new Set((sopD.lists || []).map(x => x.tpl).filter(Boolean)), T = sopTplFor().filter(t => !have.has(t[0]));
+  return `<h2 style="margin-top:0">Ready-made checklists</h2><p class="mute small">Tick the ones you want. You can change the steps, times and who does them later.</p><div style="display:grid;gap:6px">${T.map(t => `<label class="row card" style="gap:10px;padding:10px;margin:0"><input type="checkbox" class="soptplc" value="${t[0]}" checked><span class="sopico">${sopArea(t[2])[1]}</span><div style="flex:1"><b>${esc(t[1])}</b><div class="mute small">${esc(sopFreqLab(t[3]))} · ${t[4].length} steps · ${t[4].filter(s => s[1] === 'photo').length} photo(s)${t[4].some(s => s[1] === 'temp') ? ' · temperature log' : ''}</div></div></label>`).join('')}</div>
+  <label class="f" style="margin-top:10px">Who does them<select id="sop-tplwho">${sopWhoOpts((shop.staff || []).some(m => m.role === 'clean') ? 'r:clean' : 'all')}</select></label>
+  <div class="row" style="gap:8px;margin-top:12px"><button class="pri" data-act="soptpladd">Add selected</button><button class="ghost" data-act="sopclose">Cancel</button></div>`;
+}
+const sopWhoOpts = w => [['all', 'Everyone'], ...Object.entries(ROLES).map(([k, x]) => ['r:' + k, 'Role: ' + x[0]]), ...(shop.staff || []).map(m => ['s:' + m.id, m.name])].map(([k, n]) => `<option value="${esc(k)}" ${w === k ? 'selected' : ''}>${esc(n)}</option>`).join('');
+const sopFromTpl = (t, who) => ({ id: uid(), tpl: t[0], n: t[1], a: t[2], f: clone(t[3]), who, c: Date.now(), on: true, steps: t[4].map(s => ({ id: uid(), t: s[0], p: s[1], ref: s[2] || '', ...(s[3] !== undefined ? { min: s[3] } : {}), ...(s[4] !== undefined ? { max: s[4] } : {}), ...(s[5] ? { u: s[5] } : {}) })) });
+function sopEdSheet() {
+  const E = sopEd, f = E.f;
+  return `<h2 style="margin-top:0">${E.isNew ? 'New checklist' : 'Edit checklist'}</h2><div class="grid2"><label class="f">Name<input id="sed-n" maxlength="60" value="${esc(E.n)}" placeholder="Fridge cleaning"></label>
+  <label class="f">Area / machine<select id="sed-a">${SOP_AREAS.map(([k, i, n]) => `<option value="${k}" ${E.a === k ? 'selected' : ''}>${i} ${esc(n)}</option>`).join('')}</select></label>
+  <label class="f">How often<select id="sed-ft" data-act2="sedre">${SOP_FREQ.map(([k, n]) => `<option value="${k}" ${f.t === k ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
+  ${f.t !== 'event' ? `<label class="f">Time(s), comma separated<input id="sed-at" value="${esc((f.at || []).join(', '))}" placeholder="09:00, 21:00"></label>` : '<div></div>'}
+  ${f.t === 'weekly' ? `<div class="f" style="grid-column:1/-1"><span>Days</span><div class="row" style="gap:4px;flex-wrap:wrap">${WDN.map((n, i) => `<label class="chip ${(f.wd || []).includes(i) ? 'on' : ''}"><input type="checkbox" class="sedwd" value="${i}" ${(f.wd || []).includes(i) ? 'checked' : ''} hidden>${n.slice(0, 3)}</label>`).join('')}</div></div>` : ''}
+  ${f.t === 'monthly' ? `<label class="f">Day of the month<input id="sed-md" type="number" min="1" max="31" value="${f.md || 1}"></label>` : ''}${f.t === 'once' ? `<label class="f">Date<input id="sed-on" type="date" value="${esc(f.on || isoDay())}"></label>` : ''}
+  <label class="f">Who does it<select id="sed-who">${sopWhoOpts(E.who)}</select></label></div>
+  <h3>Steps</h3><div style="display:grid;gap:8px">${E.steps.map((s, i) => `<div class="card" style="margin:0;padding:10px"><div class="row" style="gap:6px"><b>${i + 1}.</b><input class="sedst" data-i="${i}" data-k="t" value="${esc(s.t)}" maxlength="90" placeholder="What to do" style="flex:1"><button class="sm ghost" data-act="sedup" data-i="${i}" ${i ? '' : 'disabled'}>↑</button><button class="sm ghost" data-act="seddel" data-i="${i}">✕</button></div>
+    <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><select class="sedst" data-i="${i}" data-k="p">${SOP_PROOF.map(([k, n]) => `<option value="${k}" ${s.p === k ? 'selected' : ''}>Proof: ${n}</option>`).join('')}</select>${s.p === 'temp' || s.p === 'num' ? `<input class="sedst" data-i="${i}" data-k="min" type="number" step="0.1" value="${s.min ?? ''}" placeholder="Min" style="width:80px"><input class="sedst" data-i="${i}" data-k="max" type="number" step="0.1" value="${s.max ?? ''}" placeholder="Max" style="width:80px"><input class="sedst" data-i="${i}" data-k="u" value="${esc(s.u || (s.p === 'temp' ? '°C' : ''))}" placeholder="Unit" style="width:70px">` : ''}</div>
+    <input class="sedst" data-i="${i}" data-k="ref" value="${esc(s.ref || '')}" maxlength="200" placeholder="How to do it properly (shown to staff)" style="margin-top:6px;width:100%"></div>`).join('')}</div>
+  <button class="sm" data-act="sedadd" style="margin-top:8px">+ Add step</button>
+  <div class="row" style="gap:8px;margin-top:14px"><button class="pri" data-act="sedsave">Save checklist</button><button class="ghost" data-act="sopclose">Cancel</button></div>`;
+}
+function sopEdSync() {
+  const E = sopEd; if (!E) return; const g = id => (document.getElementById(id) || {}).value;
+  if (g('sed-n') !== undefined) E.n = g('sed-n').trim(); if (g('sed-a')) E.a = g('sed-a'); if (g('sed-ft')) E.f.t = g('sed-ft'); if (g('sed-who')) E.who = g('sed-who');
+  if (g('sed-at') !== undefined) E.f.at = g('sed-at').split(/[,\s]+/).map(x => x.trim()).filter(x => /^\d{1,2}:\d{2}$/.test(x)).map(x => x.padStart(5, '0'));
+  if (document.querySelector('.sedwd')) E.f.wd = [...document.querySelectorAll('.sedwd')].filter(x => x.checked).map(x => +x.value);
+  if (g('sed-md')) E.f.md = Math.min(31, Math.max(1, +g('sed-md') || 1)); if (g('sed-on')) E.f.on = g('sed-on');
+  document.querySelectorAll('.sedst').forEach(el => { const s = E.steps[+el.dataset.i]; if (!s) return; const k = el.dataset.k; let v = el.value; if (k === 'min' || k === 'max') { if (v === '') delete s[k]; else s[k] = +v; } else s[k] = k === 't' || k === 'ref' ? v.trim() : v; });
+}
+/* ---- records ---- */
+function sopRecPg() {
+  if (!sopRec.m) sopRec.m = monthKey(); const m = sopRec.m, D = sopMon[m]; if (!D) { sopMonth(m).then(soft).catch(e => toast(e.message)); return '<div class="card"><p class="mute" style="margin:0">Loading records…</p></div>'; }
+  const Ls = (sopD.lists || []).filter(L => (L.f || {}).t !== 'event' || Object.values(D).some(d => Object.values(d.runs || {}).some(r => r.lid === L.id))).filter(L => sopRec.lid === 'all' || L.id === sopRec.lid);
+  const [y, mo] = m.split('-').map(Number), last = new Date(y, mo, 0).getDate(), today = isoDay(), days = []; for (let i = 1; i <= last; i++) { const d = m + '-' + String(i).padStart(2, '0'); if (d <= today) days.push(d); }
+  const cell = (L, d) => { const runs = Object.entries((D[d] || {}).runs || {}).filter(([, r]) => r.lid === L.id && r.st !== 'redo'), sl = (L.f || {}).t === 'event' ? [] : sopSlots(L, d);
+    if (!sl.length && !runs.length) return '<td class="mute c">·</td>'; const fl = runs.some(([, r]) => r.fl && r.fl.length && !(r.rv && r.rv.ok)), miss = d < today ? Math.max(0, sl.length - runs.filter(([k]) => !/_e/.test(k)).length) : 0;
+    return `<td class="c"><button class="sopcell ${fl ? 'fl' : !runs.length ? (d < today ? 'ms' : 'pt') : miss ? 'pt' : 'ok'}" data-act="sopday" data-day="${d}" data-lid="${L.id}">${runs.length ? (fl ? '⚠' : '✓') + (sl.length > 1 || runs.length > 1 ? ' ' + runs.length + (sl.length ? '/' + sl.length : '') : '') : d < today ? '✗' : '…'}</button></td>`; };
+  const tot = { due: 0, done: 0, fl: 0 }; for (const d of days) for (const L of Ls) { const sl = sopSlots(L, d).length, rn = Object.values((D[d] || {}).runs || {}).filter(r => r.lid === L.id && r.st !== 'redo'); tot.due += sl; tot.done += Math.min(sl || rn.length, rn.length); tot.fl += rn.filter(r => r.fl && r.fl.length).length; }
+  return `<div class="row" style="gap:8px;margin:10px 0;flex-wrap:wrap"><input type="month" id="sop-m" value="${m}" max="${monthKey()}"><select id="sop-lid"><option value="all">All checklists</option>${(sopD.lists || []).map(L => `<option value="${L.id}" ${sopRec.lid === L.id ? 'selected' : ''}>${esc(L.n)}</option>`).join('')}</select><span class="spacer"></span><button class="sm" data-act="sopcsv">⬇ CSV</button><button class="sm" data-act="sopreg">🖨 Print register</button></div>
+  <div class="kpis">${kpiCard('Done', tot.done + ' of ' + tot.due, tot.due ? Math.round(tot.done * 100 / tot.due) + '% on schedule' : '', 'check', 'green')}${kpiCard('Missed', Math.max(0, tot.due - tot.done), 'Scheduled but not done', 'alert', 'rose')}${kpiCard('Needed a look', tot.fl, 'Auto-check flags', 'star', 'violet')}</div>
+  <div class="card scroll"><table class="soptab"><thead><tr><th>Day</th>${Ls.map(L => `<th class="c" title="${esc(L.n)}">${sopArea(L.a)[1]}<div class="small">${esc(L.n.length > 14 ? L.n.slice(0, 13) + '…' : L.n)}</div></th>`).join('')}</tr></thead><tbody>${days.slice().reverse().map(d => `<tr><td class="nw small">${esc(dtIso(d))}</td>${Ls.map(L => cell(L, d)).join('')}</tr>`).join('')}</tbody></table></div>
+  <p class="mute small">✓ done · ⚠ needs a look · ✗ missed · … still to do today · · not due. Tap a box to see the photos and readings.</p>`;
+}
+function sopRecRows(m, lid) {
+  const D = sopMon[m] || {}, R = [];
+  for (const d of Object.keys(D).sort()) for (const [k, r] of Object.entries(D[d].runs || {})) if (lid === 'all' || r.lid === lid) R.push({ d, k, r, L: (sopD.lists || []).find(x => x.id === r.lid) || { steps: [] } });
+  return R.sort((a, b) => a.r.at - b.r.at);
+}
+const sopStepVal = (s, r) => s.p === 'tick' ? (r.tk && r.tk[s.id] ? '✓' : '') : s.p === 'photo' ? (r.hs && r.hs[s.id] ? 'Photo' : '') : s.p === 'note' ? ((r.nt || {})[s.id] || '') : String((r.v || {})[s.id] ?? '');
+/* ---- team performance ---- */
+function sopPerfPg() {
+  const m0 = monthKey(), m1 = monthKey(new Date(new Date().getFullYear(), new Date().getMonth() - 1, 15).getTime());
+  if (!sopMon[m0] || !sopMon[m1]) { Promise.all([sopMonth(m0), sopMonth(m1)]).then(soft).catch(e => toast(e.message)); return '<div class="card"><p class="mute" style="margin:0">Loading…</p></div>'; }
+  const all = { ...sopMon[m1], ...sopMon[m0] }, P = {}, today = isoDay(), wk = [];
+  const per = (k, n) => P[k] = P[k] || { n, done: 0, on: 0, late: 0, fl: 0, pts: 0, miss: 0 };
+  for (let i = 0; i < 30; i++) { const d = isoDay(Date.now() - i * 864e5), R = (all[d] || {}).runs || {};
+    for (const r of Object.values(R)) { if (r.st === 'redo') continue; const p = per(r.bid || r.by, r.by); p.done++; p.pts += r.pts || 0; if (r.slot === 'e' || r.at <= r.due + SOP_GRACE) p.on++; else p.late++; if (r.fl && r.fl.length) p.fl++; }
+    for (const L of sopLists()) { if (!(L.who || '').startsWith('s:') || d === today) continue; const sl = sopSlots(L, d); const got = Object.keys(R).filter(k => k.startsWith(L.id + '_') && !/_e/.test(k) && R[k].st !== 'redo').length; if (sl.length > got) { const sid = L.who.slice(2), m = (shop.staff || []).find(x => x.id === sid); per(sid, m ? m.name : 'Staff').miss += sl.length - got; } } }
+  for (let i = 6; i >= 0; i--) { const d = isoDay(Date.now() - i * 864e5), R = (all[d] || {}).runs || {}; let due = 0, done = 0; for (const L of sopLists()) { const sl = sopSlots(L, d); due += sl.length; done += Math.min(sl.length, Object.keys(R).filter(k => k.startsWith(L.id + '_') && !/_e/.test(k) && R[k].st !== 'redo').length); } wk.push({ d, due, done, pct: due ? Math.round(done * 100 / due) : 0 }); }
+  const rate = (a, b) => { let due = 0, done = 0; for (let i = a; i < b; i++) { const d = isoDay(Date.now() - i * 864e5), R = (all[d] || {}).runs || {}; for (const L of sopLists()) { const sl = sopSlots(L, d); due += sl.length; done += Math.min(sl.length, Object.keys(R).filter(k => k.startsWith(L.id + '_') && !/_e/.test(k)).length); } } return due ? Math.round(done * 100 / due) : 0; };
+  const r7 = rate(0, 7), rp = rate(7, 14), L = Object.values(P).sort((a, b) => b.pts - a.pts);
+  return `<div class="kpis">${kpiCard('Completion, last 7 days', r7 + '%', (r7 - rp >= 0 ? '+' : '') + (r7 - rp) + '% vs week before', 'check', r7 >= 90 ? 'green' : r7 >= 70 ? 'blue' : 'rose')}${kpiCard('Checks done (30 days)', L.reduce((a, p) => a + p.done, 0), '', 'star', 'violet')}</div>
+  <h2>Last 7 days</h2><div class="card"><div class="sopbars">${wk.map(w => `<div class="sopbar"><div class="sopbf" style="height:${Math.max(3, w.pct)}%;background:${w.pct >= 90 ? '#16a34a' : w.pct >= 70 ? '#2563eb' : '#dc2626'}"></div><b class="small">${w.due ? w.pct + '%' : '–'}</b><span class="mute small">${esc(WDN[new Date(w.d + 'T12:00:00').getDay()].slice(0, 3))}</span></div>`).join('')}</div></div>
+  <h2>Staff (last 30 days)</h2><div class="card scroll"><table><thead><tr><th>Staff</th><th class="r">Points</th><th class="r">Checks done</th><th class="r">On time</th><th class="r">Late</th><th class="r">Missed</th><th class="r">Needed a look</th></tr></thead><tbody>${L.map((p, i) => `<tr><td>${i < 3 ? ['🥇', '🥈', '🥉'][i] + ' ' : ''}<b>${esc(p.n)}</b></td><td class="r"><b>${p.pts}</b></td><td class="r">${p.done}</td><td class="r">${p.done ? Math.round(p.on * 100 / p.done) + '%' : '–'}</td><td class="r">${p.late}</td><td class="r">${p.miss || ''}</td><td class="r">${p.fl || ''}</td></tr>`).join('') || '<tr><td colspan="7" class="mute">No checks yet.</td></tr>'}</tbody></table></div>
+  <p class="mute small">Points: 10 for a check on time, 5 if late, minus 2 for each auto-check flag. "Missed" counts checks given to one person by name that were not done.</p>`;
+}
+/* ---- problems / requests ---- */
+function sopIssPg() {
+  const L = (sopIss && sopIss.list) || [], adm = sopAdmin(), open = L.filter(x => x.st === 'open');
+  return `<div class="row" style="margin:10px 0"><button class="pri" data-act="sopiss">⚠️ Report a problem</button></div>
+  <div class="card scroll"><table><thead><tr><th>When</th><th>Area</th><th>Problem</th><th>By</th><th>Status</th><th></th></tr></thead><tbody>${L.slice(0, 80).map(x => `<tr><td class="nw small">${esc(dtIso(isoDay(x.at)))} ${esc(tm(x.at))}</td><td>${sopArea(x.a)[1]} ${esc(sopArea(x.a)[2])}</td><td>${esc(x.txt)}${x.ph ? ` <button class="sm ghost" data-act="sopissph" data-id="${x.id}">📷</button>` : ''}${x.fx && x.fx.note ? `<div class="mute small">Fixed: ${esc(x.fx.note)}</div>` : ''}</td><td class="small">${esc(x.by)}</td><td>${x.st === 'open' ? '<span class="pill bad">Open</span>' : `<span class="pill ok">Fixed</span><div class="mute small">${esc(x.fx ? x.fx.by : '')}</div>`}</td><td>${adm && x.st === 'open' ? `<button class="sm" data-act="sopfix" data-id="${x.id}">Mark fixed</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="6" class="mute">No problems reported.</td></tr>'}</tbody></table></div>
+  <p class="mute small">${open.length} open. Staff report broken machines, leaks, pests or missing supplies here; you get a pop-up straight away.</p>`;
+}
+function sopIssSheet() {
+  return `<h2 style="margin-top:0">Report a problem</h2><label class="f">Where<select id="si-a">${SOP_AREAS.map(([k, i, n]) => `<option value="${k}">${i} ${esc(n)}</option>`).join('')}</select></label>
+  <label class="f">What is wrong<input id="si-t" maxlength="160" placeholder="AC not cooling / fridge leaking / no soap"></label>
+  <div class="row" style="gap:8px;margin-top:8px;align-items:center"><label class="btn sm" style="cursor:pointer">📷 Add photo<input type="file" accept="image/*" capture="environment" id="si-ph" hidden></label><span id="si-phs" class="mute small"></span></div>
+  <div class="row" style="gap:8px;margin-top:12px"><button class="pri" data-act="sopisssave">Send to manager</button><button class="ghost" data-act="sopclose">Cancel</button></div>`;
+}
+/* ---- all outlets on one screen ---- */
+function sopOutletsBox() {
+  const O = (typeof my !== 'undefined' && my && my.main && (my.main.outlets || []).length) ? [{ tid: me.id, name: my.main.name || 'Main shop' }, ...my.main.outlets] : null; if (!O || shop.uid !== me.id && !ownsT(shop.uid)) return '';
+  if (!sopOut || sopOut.day !== isoDay()) { sopOut = { day: isoDay(), r: {} }; (async () => { for (const o of O) { try { const L = await db.doc('tenants/' + o.tid + '/tasks/sop').get(), R = await db.doc('tenants/' + o.tid + '/tasks/sopd-' + isoDay()).get(); const lists = ((L.exists && L.data().lists) || []).filter(x => x.on !== false), runs = (R.exists && R.data().runs) || {}; let due = 0, done = 0, late = 0, fl = 0; for (const x of lists) for (const s of sopSlots(x, isoDay())) { due++; const r = runs[x.id + '_' + s.slot]; if (r && r.st !== 'redo') { done++; if (r.fl && r.fl.length) fl++; } else if (Date.now() > s.due + SOP_GRACE) late++; } sopOut.r[o.tid] = { due, done, late, fl }; } catch (e) { sopOut.r[o.tid] = { err: 1 }; } } soft(); })(); }
+  return `<h2>All outlets today</h2><div class="card scroll"><table><thead><tr><th>Outlet</th><th class="r">Done</th><th class="r">Overdue</th><th class="r">Need a look</th></tr></thead><tbody>${O.map(o => { const x = sopOut.r[o.tid]; return `<tr><td><b>${esc(o.name || o.slug || 'Outlet')}</b></td>${!x ? '<td colspan="3" class="mute">Loading…</td>' : x.err ? '<td colspan="3" class="mute">Not available</td>' : `<td class="r">${x.done} / ${x.due}</td><td class="r">${x.late ? `<span class="pill bad">${x.late}</span>` : '0'}</td><td class="r">${x.fl || 0}</td>`}</tr>`; }).join('')}</tbody></table></div>`;
+}
+/* ---- styles ---- */
+(function () { try { const s = document.createElement('style'); s.textContent = `.sopgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:10px}.sopc{margin:0;border-left:4px solid #cbd5e1}.sopc.done{border-left-color:#16a34a}.sopc.flag{border-left-color:#f59e0b}.sopc.late{border-left-color:#dc2626}.sopc.now{border-left-color:#2563eb}.sopico{font-size:24px;line-height:1}.soprun{display:grid;gap:8px}.sopstep{border:1px solid var(--line,#e5e7eb);border-radius:12px;padding:10px}.sopn{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--acc,#2563eb);color:#fff;font-size:12px;font-weight:700;flex:none}.sopth{width:56px;height:56px;object-fit:cover;border-radius:8px}.sopbig{max-width:100%;max-height:260px;border-radius:10px;margin-top:4px}.sopcell{border:0;border-radius:6px;padding:3px 7px;font-size:12px;cursor:pointer;min-width:30px}.sopcell.ok{background:#dcfce7;color:#166534}.sopcell.fl{background:#fef3c7;color:#92400e}.sopcell.ms{background:#fee2e2;color:#991b1b}.sopcell.pt{background:#e0f2fe;color:#075985}table.soptab td.c,table.soptab th.c{text-align:center}.sopbars{display:flex;gap:8px;align-items:flex-end;height:150px}.sopbar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:2px}.sopbf{width:100%;max-width:42px;border-radius:6px 6px 0 0}.pill.warn{background:#fef3c7;color:#92400e}.pill.bad{background:#fee2e2;color:#991b1b}`; document.head.appendChild(s); } catch (e) {} })();
+/* ---- actions ---- */
+document.addEventListener('click', async e => {
+  const b = e.target.closest && e.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act;
+  if (!/^(sop|sed)/.test(a) || a === 'sopseed') return; if (!shop) return;
+  e.preventDefault(); e.stopPropagation(); const v = id => ((document.getElementById(id) || {}).value || '').trim();
+  try {
+    if (a === 'soptab') { sopTab = b.dataset.k; closeModal(); render(); }
+    else if (a === 'sopclose') { sopRun = null; sopEd = null; closeModal(); }
+    else if (a === 'sopgo') { const lid = b.dataset.lid, slot = b.dataset.slot, day = isoDay(), r = sopRuns(day)[b.dataset.k || ''];
+      sopRun = { lid, slot, due: +b.dataset.due || 0, day, t0: Date.now(), tk: {}, v: {}, nt: {}, ph: {}, redo: r && r.st === 'redo' ? ((r.rv && r.rv.note) || 'please do it again') : '', oldKey: r && r.st === 'redo' ? b.dataset.k : '' }; openModal(sopRunSheet(), true); }
+    else if (a === 'sopsave') await sopSave(b);
+    else if (a === 'sopsee') await sopSee(b.dataset.day, b.dataset.k);
+    else if (a === 'sopok' || a === 'sopredo') { const day = b.dataset.day, k = b.dataset.k; let note = ''; if (a === 'sopredo') { note = prompt('What should they fix?', 'Photo not clear, please clean again'); if (note === null) return; note = note.trim() || 'Please do it again'; }
+      const by = (staffSess() || {}).name || me.name || 'Owner'; await withLease(sopRef('sopd-' + day), d => { const r = (d.runs || {})[k]; if (!r) return; r.rv = { ok: a === 'sopok', by, at: Date.now(), note }; if (a === 'sopredo') r.st = 'redo'; if (day === isoDay()) sopDay[day] = clone(d); if (sopMon[day.slice(0, 7)]) sopMon[day.slice(0, 7)][day] = clone(d); });
+      closeModal(); toast(a === 'sopok' ? 'Marked as checked' : 'Sent back to redo'); render(); }
+    else if (a === 'sopremind') { const L = (sopD.lists || []).find(x => x.id === b.dataset.lid); if (!L) return; const txt = `Reminder from ${shop.name}: "${L.n}" was due at ${tm(+b.dataset.due)}. Please finish it in BillTouch with the photos. Thank you.`;
+      const ids = (L.who || '').startsWith('s:') ? [L.who.slice(2)] : (shop.staff || []).filter(m => L.who === 'all' || L.who === 'r:' + m.role).map(m => m.id), ph = ids.map(i => (shop.sopPh || {})[i]).filter(Boolean);
+      if (ph.length === 1) notifyText(ph[0], txt); else window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank', 'noopener'); }
+    else if (a === 'soptpl') openModal(sopTplSheet(), true);
+    else if (a === 'soptpladd') { const ids = [...document.querySelectorAll('.soptplc')].filter(x => x.checked).map(x => x.value), who = v('sop-tplwho') || 'all'; if (!ids.length) return toast('Tick at least one'); b.disabled = true;
+      await withLease(sopRef('sop'), d => { d.lists = d.lists || []; for (const t of SOP_TPL.filter(t => ids.includes(t[0]))) d.lists.push(sopFromTpl(t, who)); sopD = clone(d); }); closeModal(); toast(ids.length + ' checklist(s) added'); sopTab = 'lists'; render(); }
+    else if (a === 'sopnew') { sopEd = { isNew: 1, id: uid(), n: '', a: 'kitchen', f: { t: 'daily', at: ['09:00'], wd: [1], md: 1 }, who: (shop.staff || []).some(m => m.role === 'clean') ? 'r:clean' : 'all', steps: [{ id: uid(), t: '', p: 'photo', ref: '' }] }; openModal(sopEdSheet(), true); }
+    else if (a === 'sopedit') { const L = (sopD.lists || []).find(x => x.id === b.dataset.id); if (!L) return; sopEd = clone(L); sopEd.f = { at: [], wd: [], md: 1, ...(L.f || {}) }; openModal(sopEdSheet(), true); }
+    else if (a === 'sedadd') { sopEdSync(); sopEd.steps.push({ id: uid(), t: '', p: 'tick', ref: '' }); openModal(sopEdSheet(), true); }
+    else if (a === 'seddel') { sopEdSync(); sopEd.steps.splice(+b.dataset.i, 1); openModal(sopEdSheet(), true); }
+    else if (a === 'sedup') { sopEdSync(); const i = +b.dataset.i, S = sopEd.steps; [S[i - 1], S[i]] = [S[i], S[i - 1]]; openModal(sopEdSheet(), true); }
+    else if (a === 'sedsave') { sopEdSync(); const E = sopEd; if (E.n.length < 2) return toast('Give the checklist a name'); E.steps = E.steps.filter(s => s.t); if (!E.steps.length) return toast('Add at least one step'); if (E.f.t === 'weekly' && !(E.f.wd || []).length) return toast('Pick the days');
+      if (E.f.t !== 'event' && !(E.f.at || []).length) return toast('Type a time like 09:00'); const { isNew, ...L } = E; if (!L.c) L.c = Date.now(); if (L.on === undefined) L.on = true; b.disabled = true;
+      await withLease(sopRef('sop'), d => { d.lists = d.lists || []; const i = d.lists.findIndex(x => x.id === L.id); if (i >= 0) d.lists[i] = L; else d.lists.push(L); sopD = clone(d); }); sopEd = null; closeModal(); toast('Checklist saved'); render(); }
+    else if (a === 'sopon' || a === 'sopdel') { if (a === 'sopdel' && !confirm('Delete this checklist? Past records stay.')) return; await withLease(sopRef('sop'), d => { d.lists = d.lists || []; if (a === 'sopdel') d.lists = d.lists.filter(x => x.id !== b.dataset.id); else { const L = d.lists.find(x => x.id === b.dataset.id); if (L) L.on = L.on === false; } sopD = clone(d); }); render(); }
+    else if (a === 'sopset') { const P = {}; document.querySelectorAll('.sopph').forEach(el => { const x = el.value.trim(); if (x) P[el.dataset.id] = x; }); await saveShop({ ...shop, sopPh: P, sopAlertPh: v('sop-aph'), sopGeo: v('sop-geo') !== '0' }); toast('Saved'); render(); }
+    else if (a === 'sopday') { const day = b.dataset.day, lid = b.dataset.lid, R = Object.entries(((sopMon[day.slice(0, 7)] || {})[day] || {}).runs || {}).filter(([, r]) => r.lid === lid); if (R.length === 1) return sopSee(day, R[0][0]); if (!R.length) return toast('Not done on ' + dtIso(day));
+      openModal(`<h2 style="margin-top:0">${esc(dtIso(day))}</h2>${R.map(([k, r]) => `<button class="card row" style="width:100%;gap:8px;text-align:left" data-act="sopsee" data-day="${day}" data-k="${esc(k)}"><b style="flex:1">${esc(r.n)}</b><span class="small">${esc(r.by)} · ${esc(tm(r.at))}</span>${r.fl && r.fl.length ? '⚠' : '✓'}</button>`).join('')}<button class="ghost" data-act="sopclose">Close</button>`); }
+    else if (a === 'sopcsv' || a === 'sopreg') { const m = sopRec.m || monthKey(); await sopMonth(m); const rows = sopRecRows(m, sopRec.lid); if (!rows.length) return toast('No records in this month');
+      if (a === 'sopcsv') { const S = [['Date', 'Time', 'Checklist', 'Area', 'Done by', 'Due', 'Minutes', 'Status', 'Auto check', 'Checked by', 'Readings and notes', 'Photos', 'Location']]; for (const { d, r, L } of rows) S.push([d, tm(r.at), r.n, sopArea(r.a)[2], r.by, r.slot === 'e' ? '' : tm(r.due), Math.round((r.dur || 0) / 60), r.st === 'redo' ? 'Redo asked' : r.fl && r.fl.length ? 'Needs a look' : 'OK', (r.fl || []).join('; '), r.rv && r.rv.ok ? r.rv.by : '', (L.steps || []).filter(s => s.p !== 'tick' && s.p !== 'photo').map(s => s.t + ': ' + sopStepVal(s, r)).join('; '), r.np || 0, r.geo ? r.geo[0] + ',' + r.geo[1] : '']);
+        const csv = S.map(r => r.map(x => '"' + String(x ?? '').replace(/"/g, '""') + '"').join(',')).join('\n'), u = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })), l = document.createElement('a'); l.href = u; l.download = 'cleaning-records-' + m + '.csv'; l.click(); setTimeout(() => URL.revokeObjectURL(u), 2000); }
+      else { const by = {}; for (const x of rows) (by[x.r.lid] = by[x.r.lid] || []).push(x);
+        printDoc(`<h2>${esc(shop.name)} · cleaning &amp; hygiene register · ${esc(m)}</h2>` + Object.values(by).map(R => { const L = R[0].L; return `<h3>${esc(R[0].r.n)}</h3><table border="1" cellspacing="0" cellpadding="4" style="border-collapse:collapse;width:100%;font-size:11px"><thead><tr><th>Date</th><th>Time</th>${(L.steps || []).map(s => `<th>${esc(s.t)}</th>`).join('')}<th>Done by</th><th>Remarks</th><th>Checked</th></tr></thead><tbody>${R.map(({ d, r }) => `<tr><td>${esc(dtIso(d))}</td><td>${esc(tm(r.at))}</td>${(L.steps || []).map(s => `<td>${esc(sopStepVal(s, r))}</td>`).join('')}<td>${esc(r.by)}</td><td>${esc((r.fl || []).join('; '))}</td><td>${r.rv && r.rv.ok ? esc(r.rv.by) : ''}</td></tr>`).join('')}</tbody></table>`; }).join('')); } }
+    else if (a === 'sopiss') openModal(sopIssSheet());
+    else if (a === 'sopisssave') { const txt = v('si-t'); if (txt.length < 3) return toast('Write what is wrong'); b.disabled = true; const f = (document.getElementById('si-ph') || {}).files; let ph = null; if (f && f[0]) ph = (await sopPic(f[0])).d;
+      await sopIssAdd(v('si-a') || 'other', txt, ph); closeModal(); toast('Sent to the manager'); sopTab = 'issues'; render(); }
+    else if (a === 'sopissph') { const s = await sopRef('sopi-' + b.dataset.id).get(); if (s.exists && s.data().ph) openModal(`<img src="${s.data().ph}" style="max-width:100%;border-radius:10px"><div style="margin-top:8px"><button class="ghost" data-act="sopclose">Close</button></div>`); }
+    else if (a === 'sopfix') { const note = prompt('What was done? (optional)', '') ?? null; if (note === null) return; const by = (staffSess() || {}).name || me.name || 'Owner'; await withLease(sopRef('sopiss'), d => { const x = (d.list || []).find(y => y.id === b.dataset.id); if (x) { x.st = 'fixed'; x.fx = { by, at: Date.now(), note }; } sopIss = clone(d); }); toast('Marked fixed'); render(); }
+  } catch (er) { toast(er.message || String(er)); }
+}, true);
+document.addEventListener('change', async e => {
+  const el = e.target; if (!el || !shop) return;
+  if (el.classList && el.classList.contains('sopin') && sopRun) { const sid = el.dataset.sid; if (el.type === 'checkbox') sopRun.tk[sid] = el.checked || undefined; else if (el.dataset.k === 'note') sopRun.nt[sid] = el.value.trim(); else { sopRun.v[sid] = el.value === '' ? undefined : +el.value; const L = (sopD.lists || []).find(x => x.id === sopRun.lid), st = L && (L.steps || []).find(x => x.id === sid), v0 = sopRun.v[sid], bad = st && v0 !== undefined && ((st.min !== undefined && st.min !== '' && v0 < +st.min) || (st.max !== undefined && st.max !== '' && v0 > +st.max)); el.style.borderColor = bad ? '#dc2626' : ''; const sp = document.querySelector('.sopbad[data-sid="' + sid + '"]'); if (sp) sp.textContent = bad ? 'Out of range: tell the manager' : ''; } }
+  else if (el.classList && el.classList.contains('soppic') && sopRun && el.files && el.files[0]) { try { sopRun.prob = ((document.getElementById('sop-prob') || {}).value || '').trim(); sopRun.ph[el.dataset.sid] = await sopPic(el.files[0]); openModal(sopRunSheet(), true); } catch (er) { toast(er.message); } }
+  else if (el.id === 'sed-ft' || (el.classList && el.classList.contains('sedwd')) || (el.classList && el.classList.contains('sedst') && el.dataset.k === 'p')) { sopEdSync(); openModal(sopEdSheet(), true); }
+  else if (el.id === 'sop-m') { sopRec.m = el.value || monthKey(); render(); }
+  else if (el.id === 'sop-lid') { sopRec.lid = el.value; render(); }
+  else if (el.id === 'si-ph') { const s = document.getElementById('si-phs'); if (s) s.textContent = el.files && el.files[0] ? '1 photo added' : ''; }
+});
+document.addEventListener('input', e => { const el = e.target; if (el && el.classList && el.classList.contains('sopin') && sopRun && el.dataset.k === 'note') sopRun.nt[el.dataset.sid] = el.value.trim(); });
 /* ---------- module pages ---------- */
 /* ---- X: every store has its own AI background photos: one for the TV, one for the other screens ---- */
 const X_ACTS = ['bgnew'];
@@ -4048,7 +4391,7 @@ const HUBS = {
   tbl: [['crowd', 'Tables & waiting'], ['tables', 'Tables & QR codes']],
   bills: [['invoices', 'Invoices'], ['credit', 'Credit book']],
   cust: [['customers', 'Customers & loyalty'], ['feedback', 'Feedback'], ['wallet', 'Customer wallet']],
-  team: [['team', 'Staff logins'], ['attend', 'Attendance'], ['tasks', 'Tasks & checklists'], ['roster', 'Staff roster']],
+  team: [['team', 'Staff logins'], ['attend', 'Attendance'], ['sop', 'Cleaning & SOPs'], ['tasks', 'Tasks & checklists'], ['roster', 'Staff roster']],
   rep: [['reports', 'Reports & GST'], ['pnl', 'Profit & loss'], ['expenses', 'Expenses'], ['dynrep', 'Report builder']],
   outs: [['outlets', 'Outlets'], ['supply', 'Supply kitchen']]
 };
@@ -5777,10 +6120,10 @@ function cartSheet() {
 }
 
 /* ---------- routing + render ---------- */
-const SHOPVIEWS = { expenses: vExpenses, pnl: vPnl, roster: vRoster, wallet: vWallet, tasks: vTasks, dynrep: vDynRep, recon: vRecon, orderqr: vOrderQr, qrmenu: vQrMenu, tv: vTv, dash: vDash, products: vProducts, stock: vStock, images: vImages, rates: vRates, queue: vQueue, counter: vCounter, invoices: vInvoices, promo: vPromo, reports: vReports, billing: vBilling, settings: vSettings, team: vTeam, tables: vTables, trans: vTrans, customers: vCustomers, feedback: vFeedback, captain: vCaptain, captake: () => vCounter(), tokens: vTokensSetup, website: vWebsite, kiosk: vKioskSetup, purchases: vPurchases, outlets: vOutlets, platforms: vPlatforms, attend: vAttend, inventory: vInventory, supply: vSupply, credit: vCredit, crowd: vCrowd, looks: vLooks, advance: vAdvance, meals: vMeals, batches: vBatches, aicall: vAiCall, getapp: vGetApp };
+const SHOPVIEWS = { sop: vSop, expenses: vExpenses, pnl: vPnl, roster: vRoster, wallet: vWallet, tasks: vTasks, dynrep: vDynRep, recon: vRecon, orderqr: vOrderQr, qrmenu: vQrMenu, tv: vTv, dash: vDash, products: vProducts, stock: vStock, images: vImages, rates: vRates, queue: vQueue, counter: vCounter, invoices: vInvoices, promo: vPromo, reports: vReports, billing: vBilling, settings: vSettings, team: vTeam, tables: vTables, trans: vTrans, customers: vCustomers, feedback: vFeedback, captain: vCaptain, captake: () => vCounter(), tokens: vTokensSetup, website: vWebsite, kiosk: vKioskSetup, purchases: vPurchases, outlets: vOutlets, platforms: vPlatforms, attend: vAttend, inventory: vInventory, supply: vSupply, credit: vCredit, crowd: vCrowd, looks: vLooks, advance: vAdvance, meals: vMeals, batches: vBatches, aicall: vAiCall, getapp: vGetApp };
 function parseHash() { const h = location.hash.slice(1); { const rs = h.match(/^reset-([a-f0-9]{48})$/); if (rs) return { v: 'reset', tok: rs[1] }; } if (h === 'ads') return { v: 'adsp' }; if (h === 'apps') return { v: 'appsp' }; if (h === 'enquiry') return { v: 'enqp' }; const tk = h.match(/^track-([A-Za-z0-9]{6,40})$/); if (tk) return { v: 'track', oid: tk[1] }; const py = h.match(/^pay-([a-z0-9-]{2,40})\.a-(\d{1,9})$/); if (py) return { v: 'pay', slug: py[1], amt: +py[2] }; const wo = h.match(/^wo-([0-9a-f]{20,6000})$/); if (wo) { pendingWo = wo[1]; setTimeout(() => location.replace('#queue'), 0); return { v: 'queue' }; } const m = h.match(/^(menu|board|staff|shop|kiosk|tokens|rate|wait|waitscr)-([a-z0-9-]{2,40})(?:\.t-([a-z0-9]{4,16}))?$/); if (m) return { v: { staff: 'staffin', shop: 'web', kiosk: 'kioskp', tokens: 'tokscr', wait: 'waitp', waitscr: 'waitscr' }[m[1]] || m[1], slug: m[2], tc: m[1] === 'menu' ? m[3] || '' : '' }; return { v: SHOPVIEWS[h] || ['home', 'login', 'register', 'backend'].includes(h) ? h : 'home' }; }
 let inRender = false;
-function render() { if (inRender) { setTimeout(render, 0); return; } inRender = true; try { render0(); let cc = false; try { cc = ccSync(); } catch (x) {} if (cc) render0(); try { abHome(); abRenewPop(); acLazy(); aePortal(); aeHelpBtn(); aeAutoCam(); if (shop && shop.uid && !window.__aeRec) { window.__aeRec = 1; setTimeout(() => expRecur().catch(() => {}), 3000); } if (document.querySelector('.bkhero')) setTimeout(acOptPics, 1500); } catch (x) {} } finally { inRender = false; } }
+function render() { if (inRender) { setTimeout(render, 0); return; } inRender = true; try { render0(); let cc = false; try { cc = ccSync(); } catch (x) {} if (cc) render0(); try { abHome(); abRenewPop(); acLazy(); aePortal(); aeHelpBtn(); aeAutoCam(); sopWatch(); if (shop && shop.uid && !window.__aeRec) { window.__aeRec = 1; setTimeout(() => expRecur().catch(() => {}), 3000); } if (document.querySelector('.bkhero')) setTimeout(acOptPics, 1500); } catch (x) {} } finally { inRender = false; } }
 function render0() {
   dirty = false; const app = $('#app');
   if (!ready) { app.innerHTML = '<div class="empty" style="padding-top:30vh">Loading…</div>'; return; }
