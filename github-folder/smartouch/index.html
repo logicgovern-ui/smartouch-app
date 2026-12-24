@@ -2141,7 +2141,7 @@ function vQrMenu() {
 let bvInfo = null, waInfo = null;
 async function loadSecInfo(scope) { if (!SELF) return; try { const r = await api('secretinfo', { scope }); if (scope === 'platform') bvInfo = r; else waInfo = r; } catch (e) { const m = /Unknown action/i.test(e.message) ? 'The server update for this is not installed yet.' : e.message; if (scope === 'platform') bvInfo = { err: m }; else waInfo = { err: m }; } soft(); }
 const waOnOf = () => ({ placed: true, ready: true, paid: true, ...(config.waOn || {}) });
-const waMode = () => config.waMode || 'off';
+const waMode = () => { const m = config.waMode || 'off'; if (m === 'off' || ADMIN || typeof shop === 'undefined' || !shop) return m; return shop.waOwn ? 'auto' : 'tap'; };
 const mailOk = () => !!(bvInfo && (bvInfo.brevo || bvInfo.smtp));
 function waText(o, ev) {
   const where = o.table ? tblLab(o.table) : 'Token #' + o.token;
@@ -3528,6 +3528,63 @@ document.addEventListener('change', async e => {
   else if (el.id === 'si-ph') { const s = document.getElementById('si-phs'); if (s) s.textContent = el.files && el.files[0] ? '1 photo added' : ''; }
 });
 document.addEventListener('input', e => { const el = e.target; if (el && el.classList && el.classList.contains('sopin') && sopRun && el.dataset.k === 'note') sopRun.nt[el.dataset.sid] = el.value.trim(); });
+/* ---------- Batch AG: open stores from super admin without a second sign-in; owner login and password set by super admin ---------- */
+const sameBase = () => location.pathname.replace(/\/admin\/?$/, '/').replace(/[^/]*$/, '');
+function goStore() { const u = sameBase(); if (location.pathname === u) { location.hash = '#dash'; location.reload(); } else location.replace(u + '#dash'); }
+const agPw = () => { const A = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789', r = crypto.getRandomValues(new Uint32Array(10)); return [...r].map(x => A[x % A.length]).join(''); };
+function agLoginSheet(u, info) {
+  const t = (all.t || []).find(x => x.uid === u) || {};
+  return `<h3 style="margin:0">🔐 Owner login for ${esc(t.name || 'this store')}</h3>
+  <p class="small" style="margin:6px 0 10px">Now: <b>${esc(info.email || '')}</b> · ${info.hasPass ? 'has a password' : 'signs in with Google only (no password yet)'}.</p>
+  <p class="mute small" style="margin:0 0 10px">Keep the same email to give a Google account a password; the owner can then sign in with that Gmail and this password (Google sign-in keeps working too). Type a different email to make a new login for this store when the old account is lost. The store, menu, bills and staff stay the same. Old sign-ins are signed out.</p>
+  <label class="f">Login email<input id="ag-em" type="email" maxlength="190" value="${esc(info.email || '')}" autocomplete="off"></label>
+  <label class="f">New password (8+ characters)<div class="row" style="gap:6px"><input id="ag-pw" type="text" maxlength="200" value="${esc(agPw())}" autocomplete="off" style="flex:1"><button class="sm" data-act="agpwnew">New</button></div></label>
+  <label class="row small" style="gap:6px;margin-top:6px"><input type="checkbox" id="ag-ce" ${t.email && t.email !== info.email ? '' : 'checked'}> Also use this email as the store's contact email (reminders and bills)</label>
+  <div class="row" style="gap:8px;margin-top:12px"><button class="acc" data-act="agsave" data-u="${esc(u)}">Save login</button><button data-act="close">Cancel</button></div>`;
+}
+const AG_ACTS = ['bklogin', 'agpwnew', 'agsave', 'agopen'];
+async function agAct(a, b) {
+  if (a === 'agpwnew') { const el = $('#ag-pw'); if (el) el.value = agPw(); return; }
+  if (a === 'agopen') { b.disabled = true; try { await api('mockas', { tid: b.dataset.tid }); goStore(); } catch (e) { b.disabled = false; toast(e.message); } return; }
+  if (a === 'bklogin') { try { const r = await api('adminlogin', { uid: b.dataset.u }); openModal(agLoginSheet(b.dataset.u, r)); } catch (e) { toast(e.message); } return; }
+  if (a === 'agsave') {
+    const u = b.dataset.u, email = (($('#ag-em') || {}).value || '').trim().toLowerCase(), pass = (($('#ag-pw') || {}).value || '').trim(), ce = ($('#ag-ce') || {}).checked;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return toast('Type a valid email'); if (pass.length < 8) return toast('Password must be at least 8 characters');
+    b.disabled = true;
+    try {
+      const r = await api('adminlogin', { uid: u, email, pass }); const t = (all.t || []).find(x => x.uid === u) || {};
+      if (ce && t.uid && t.email !== r.email) { try { const s0 = await db.doc('tenants/' + u).get(); if (s0.exists) await db.doc('tenants/' + u).set({ ...s0.data(), email: r.email }); } catch (e) { toast('Login saved; contact email not changed: ' + e.message); } }
+      const site = SELF ? 'https://billtouch.pages.dev/#login' : PAGE_URL + '#login', msg = `Your BillTouch login for ${t.name || 'your store'}:\nLink: ${site}\nEmail: ${r.email}\nPassword: ${pass}\nPlease change the password after signing in (Settings → Password).`;
+      openModal(`<h3 style="margin:0">✅ Login saved</h3><p class="small">${r.old && r.old !== r.email ? `The login moved from <b>${esc(r.old)}</b> to <b>${esc(r.email)}</b>.` : `<b>${esc(r.email)}</b> can now sign in with this password.`} Old sign-ins were signed out.</p><textarea readonly rows="5" style="width:100%">${esc(msg)}</textarea>
+      <div class="row" style="gap:8px;margin-top:10px"><button class="acc" data-act="copytxt" data-t="${esc(msg)}">Copy</button>${t.phone && waLink(t.phone, msg) ? `<a class="btn" href="${esc(waLink(t.phone, msg))}" target="_blank" rel="noopener">📲 WhatsApp to ${esc(t.phone)}</a>` : ''}<button data-act="close">Close</button></div>`);
+    } catch (e) { b.disabled = false; toast(e.message); }
+  }
+}
+/* each store sends WhatsApp only from its own number; emails can go to a group */
+const agMails = s => [...new Set(String(s || '').split(/[\s,;]+/).map(x => x.trim().toLowerCase()).filter(x => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x)))].slice(0, 10);
+let agWaInfo = null;
+function agWaCard() {
+  if (!SELF || !shop || (me && me.staff)) return '';
+  if (agWaInfo === null) { agWaInfo = {}; api('secretinfo', { scope: 'store' }).then(r => { agWaInfo = r || {}; soft(); }, () => { agWaInfo = { err: 1 }; }); }
+  const on = !!(agWaInfo && agWaInfo.wa), pm = config.waMode || 'off';
+  return `<div class="card" style="margin-top:14px;display:grid;gap:10px"><b>📲 WhatsApp from your own number</b>
+  <span class="mute small">Messages to your customers (order received, ready, bill, reminders) go only from <b>your store's own WhatsApp number</b>, never from another store's or a shared number. ${pm === 'off' ? '<b>WhatsApp messages are switched off by BillTouch right now.</b>' : on ? 'Your number is connected: messages are sent automatically.' : 'Not connected: tapping a WhatsApp button opens WhatsApp on this phone with the message ready, so it goes from the number on this phone.'}</span>
+  <p class="small" style="margin:0">${on ? `<span class="dn">✓ Connected</span> · Phone number ID ${esc(agWaInfo.waPhoneId || '')} · token ${esc(agWaInfo.waTail || '')}` : '<span class="up">Automatic sending not connected</span>'}</p>
+  <div class="grid2"><label class="f">Phone number ID (Meta WhatsApp Business)<input id="agwa-pid" inputmode="numeric" maxlength="25" placeholder="${esc((agWaInfo && agWaInfo.waPhoneId) || '1234567890123456')}"></label><label class="f">Permanent access token<input id="agwa-tok" type="password" maxlength="600" autocomplete="off" placeholder="${on ? 'Saved · paste to replace' : 'EAAG…'}"></label></div>
+  <div class="row" style="gap:8px"><button class="sm acc" data-act="agwasave">Save</button>${on ? '<button class="sm" data-act="agwatest">Send a test to my number</button><button class="sm ghost" data-act="agwaoff">Disconnect</button>' : ''}</div>
+  <details><summary class="small"><b>Where to get these</b></summary><ol class="small" style="margin:6px 0 0;padding-left:18px;display:grid;gap:4px"><li>Open business.facebook.com → WhatsApp Manager and add your store's WhatsApp Business number.</li><li>In developers.facebook.com → your app → WhatsApp → API setup, copy the <b>Phone number ID</b>.</li><li>Business settings → System users → generate a <b>permanent token</b> with whatsapp_business_messaging, and paste it here. It is kept on the server and never shown again.</li></ol></details></div>
+  <div class="card" style="margin-top:14px;display:grid;gap:10px"><b>✉️ Email notifications (group)</b><span class="mute small">Subscription reminders and payment receipts go to your store email and to everyone listed here (up to 10, separated by commas). For the daily summary, you can also type several emails in its box.</span>
+  <textarea id="ag-mails" rows="2" maxlength="900" placeholder="owner@example.com, manager@example.com">${esc(shop.mailTo || '')}</textarea><div><button class="sm" data-act="agmails">Save group</button></div></div>`;
+}
+AG_ACTS.push('agwasave', 'agwatest', 'agwaoff', 'agmails');
+const agAct0 = agAct;
+agAct = async function (a, b) {
+  if (a === 'agmails') { const L = agMails(($('#ag-mails') || {}).value); const s2 = clone(shop); s2.mailTo = L.join(', '); await saveShop(s2); toast(L.length ? 'Emails will also go to ' + L.length + ' address(es)' : 'Group cleared'); render(); return; }
+  if (a === 'agwasave' || a === 'agwaoff') { const pid = (($('#agwa-pid') || {}).value || '').trim(), tok = (($('#agwa-tok') || {}).value || '').trim(); if (a === 'agwasave' && !pid && !tok) return toast('Paste the phone number ID and the access token');
+    b.disabled = true; try { agWaInfo = await api('secret', { scope: 'store', d: a === 'agwaoff' ? { waToken: null, waPhoneId: '' } : { ...(pid ? { waPhoneId: pid } : {}), ...(tok ? { waToken: tok } : {}) } }); const s2 = clone(shop); s2.waOwn = !!agWaInfo.wa; if (!!shop.waOwn !== s2.waOwn) await saveShop(s2); toast(agWaInfo.wa ? 'Your WhatsApp number is connected' : a === 'agwaoff' ? 'Disconnected' : 'Saved. Add the other value too.'); render(); } catch (e) { b.disabled = false; toast(e.message); } return; }
+  if (a === 'agwatest') { if (!shop.phone) return toast('Add your phone number in Settings first'); try { await api('wa', { to: shop.phone, text: shop.name + ': test message from BillTouch. Your own WhatsApp number is working.', ev: 'test' }); toast('Test sent to ' + shop.phone); } catch (e) { toast(e.message); } return; }
+  return agAct0(a, b);
+};
 /* ---------- module pages ---------- */
 /* ---- X: every store has its own AI background photos: one for the TV, one for the other screens ---- */
 const X_ACTS = ['bgnew'];
@@ -3708,7 +3765,7 @@ async function vAct(a, b) {
   if (a === 'offoff') { try { await loadOffers(); if (OFFS[b.dataset.k]) { OFFS[b.dataset.k].off = 1; await db.doc('platform/offers').set(OFFS); toast('Link stopped'); } openModal(offersModal(), true); } catch (e) { toast(e.message); } return; }
 }
 function vAdminMock() {
-  return `<div class="land"><div class="auth" style="max-width:640px;margin:8vh auto 0"><h1>BillTouch super admin</h1><p class="sub">You are testing <b>${esc((my.t && my.t.name) || 'a test store')}</b> as its store manager.</p><div class="row" style="margin-bottom:16px"><button class="acc" data-act="mockend">Back to super admin</button><a class="btn" href="${esc(PAGE_URL)}#dash">Open the test store</a></div>${bkTest()}</div></div>`;
+  return `<div class="land"><div class="auth" style="max-width:640px;margin:8vh auto 0"><h1>BillTouch super admin</h1><p class="sub">You are testing <b>${esc((my.t && my.t.name) || 'a test store')}</b> as its store manager.</p><div class="row" style="margin-bottom:16px"><button class="acc" data-act="mockend">Back to super admin</button><a class="btn" href="${esc(sameBase())}#dash">Open the test store</a></div>${bkTest()}</div></div>`;
 }
 /* ---------- U. print a short slip after a bill; the full GST invoice is kept and can be downloaded ---------- */
 const billPrint = () => (shop && shop.billPrint === 'invoice') ? 'invoice' : 'slip';
@@ -3742,7 +3799,7 @@ async function tAct(a, b) {
   if (busy) return; busy = true;
   try {
     if (a === 'mockend') { await api('mockas', { end: 1 }); location.hash = '#backend'; location.reload(); return; }
-    if (a === 'mockas') { await api('mockas', { tid: b.dataset.tid }); location.hash = '#dash'; location.reload(); return; }
+    if (a === 'mockas') { await api('mockas', { tid: b.dataset.tid }); goStore(); return; }
     if (a === 'mockdemo') {
       const k = b.dataset.k; toast('Opening the ' + typeName(k) + ' demo store…');
       const r = await api('mockas', { demo: k });
@@ -3755,7 +3812,7 @@ async function tAct(a, b) {
         const s0 = (await db.doc('subs/' + tid).get()); const sd = s0.exists ? s0.data() : {};
         await db.doc('subs/' + tid).set({ ...sd, paidUntil: Date.now() + 3650 * 864e5 });
       }
-      location.hash = '#dash'; location.reload(); return;
+      goStore(); return;
     }
   } catch (e) { toast(e.message || 'Could not open the store'); } finally { busy = false; }
 }
@@ -5417,7 +5474,7 @@ function repMore(A, P) {
   <div class="grid2" style="margin-top:12px"><div class="card"><h3>Where orders came from</h3>${bar(ch, rs)}</div><div class="card"><h3>Sales by staff</h3>${bar(A.byStaff || {}, rs)}</div><div class="card"><h3>Sales by category</h3>${bar(A.byCat || {}, rs)}</div>${Object.keys(A.byCounter || {}).length > 1 ? `<div class="card"><h3>Sales by counter</h3>${bar(A.byCounter, rs)}</div>` : ''}${Object.keys(A.byArea || {}).length ? `<div class="card"><h3>Sales by table area</h3>${bar(A.byArea, rs)}</div>` : ''}<div class="card"><h3>Busiest days of the week</h3>${bar(Object.fromEntries(WD.map((w, k) => [w, (A.byWd || [])[k] || 0]).filter(x => x[1])), rs)}</div></div>
   <h2>Cancelled orders, discounts and changes</h2><div class="card scroll">${AU.length ? `<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px">${Object.entries(kinds).map(([k, v]) => `<span class="pill">${esc(k)} · ${v.n} · ${rs(v.a)}</span>`).join('')}</div><table><thead><tr><th>When</th><th>What</th><th>Bill / token</th><th class="r">Amount</th><th>By</th><th>Reason</th></tr></thead><tbody>${AU.slice(0, 200).map(x => `<tr><td class="nw">${esc(dt(x.at))} ${esc(tm(x.at))}</td><td>${esc(x.k)}</td><td class="nw">${esc(x.ref || '')}</td><td class="r nw">${rs(x.amt || 0)}</td><td>${esc(x.by || '')}</td><td class="small">${esc(x.why || '')}</td></tr>`).join('')}</tbody></table>` : '<p class="mute" style="margin:0">No cancellations, discounts or changes in this period.</p>'}</div>
   <h2>Day close and cash count</h2><div class="card scroll">${CL.length ? `<table><thead><tr><th>Date</th><th class="r">Opening cash</th><th class="r">Cash sales</th><th class="r">Paid out</th><th class="r">Expected</th><th class="r">Counted</th><th class="r">Difference</th><th>Closed by</th></tr></thead><tbody>${CL.map(c => `<tr><td class="nw">${esc(dtIso(c.date))}</td><td class="r">${rs(c.open)}</td><td class="r">${rs(c.cash)}</td><td class="r">${rs(c.out)}</td><td class="r">${rs(c.exp)}</td><td class="r">${rs(c.counted)}</td><td class="r nw"><b class="${c.diff < 0 ? 'up' : ''}">${c.diff > 0 ? '+' : ''}${rs(c.diff)}</b></td><td>${esc(c.by || '')}</td></tr>`).join('')}</tbody></table>` : '<p class="mute" style="margin:0">No day closed in this period. Tap <b>Close the day</b> at the end of each day to count the cash.</p>'}</div>
-  <div class="card" style="margin-top:14px;display:grid;gap:10px"><b>Daily summary by email</b><span class="mute small">Every morning we email yesterday's sales, bills, payment modes, top dishes, cancellations and low raw materials.</span><div class="row" style="gap:10px"><input id="dm-to" type="email" placeholder="owner@example.com" value="${esc((shop.dayMail || {}).to || shop.email || '')}" style="flex:1 1 240px" maxlength="120"><label class="row small" style="gap:6px"><input type="checkbox" id="dm-on" ${(shop.dayMail || {}).on ? 'checked' : ''}> Send it</label><button class="sm" data-act="dmsave">Save</button></div></div>`;
+  <div class="card" style="margin-top:14px;display:grid;gap:10px"><b>Daily summary by email</b><span class="mute small">Every morning we email yesterday's sales, bills, payment modes, top dishes, cancellations and low raw materials.</span><div class="row" style="gap:10px"><input id="dm-to" type="text" placeholder="owner@example.com, manager@example.com" value="${esc((shop.dayMail || {}).to || shop.email || '')}" style="flex:1 1 240px" maxlength="400"><label class="row small" style="gap:6px"><input type="checkbox" id="dm-on" ${(shop.dayMail || {}).on ? 'checked' : ''}> Send it</label><button class="sm" data-act="dmsave">Save</button></div></div>`;
 }
 function closeSheet() {
   const d = rep.today || {}, CT = Object.keys(d.byCounter || {}), ctr = CT.includes(rep.closeCtr) ? rep.closeCtr : '', cash = ctr ? ((d.byCounter[ctr] || {}).cash || 0) : cashIn(d), outs = d.cashOut || [], out = outs.reduce((a, x) => a + x.amt, 0), prev = rep.lastClose;
@@ -5659,7 +5716,7 @@ function staffShell(inner) {
 }
 function vSettings() {
   const field = ([k, l, t]) => Array.isArray(t) ? `<label class="f">${l}<select data-set="${k}">${t.map(([v, n]) => `<option value="${v}" ${String(k === 'qrExpiry' ? qrExp() : shop[k] === true ? 1 : shop[k] === false ? 0 : shop[k]) === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>` : `<label class="f">${l}<input data-set="${k}" ${t === 'number' ? 'type="number" min="0" inputmode="decimal"' : ''} value="${esc(shop[k] ?? '')}"></label>`;
-  return `<h1>Settings</h1><p class="sub">Changes save as you leave each box. Company details print on invoices and the board.</p>${passCard()}${aiAutoCard()}
+  return `<h1>Settings</h1><p class="sub">Changes save as you leave each box. Company details print on invoices and the board.</p>${passCard()}${agWaCard() ? '<h2>WhatsApp &amp; email</h2>' + agWaCard() : ''}${aiAutoCard()}
   <div class="card row" style="gap:20px;align-items:flex-start"><div class="logoprev" style="width:96px;height:96px">${safeSrc(shop.logo) ? `<img src="${esc(safeSrc(shop.logo))}" alt="Logo">` : 'No logo'}</div>
    <div style="display:grid;gap:10px;flex:1 1 260px"><label class="f">Change logo<input type="file" id="set-logo" accept="image/*"></label><div class="row"><label class="f" style="flex:none">Brand colour<input type="color" data-set="brand" value="${esc(hexOk(shop.brand))}"></label><span class="mute small">Used on your board, QR menu, buttons and invoices.</span></div></div></div>
   ${SET.map(([g, fs]) => `<h2>${g}</h2><div class="card grid2">${fs.filter(f => (f[0] !== 'tables' || shop.table) && (f[0] !== 'kds' || (shop.table && shop.profile === 'restaurant')) && (f[0] !== 'useSteps' || !kds())).map(f => f[0] === 'kds' ? field([f[0], f[1], f[2]]).replace(/(<option value="(\d)" )(selected)?/g, (m, a, v) => a + (String(kds() ? 1 : 0) === v ? 'selected' : '')) : field(f)).join('')}${g === 'Tax and billing' ? `<div class="f">UPI scanner photo (shown when there is no UPI ID)<div class="row" style="gap:10px;align-items:center">${safeSrc(shop.payQr) ? `<img src="${esc(safeSrc(shop.payQr))}" alt="UPI scanner" style="height:80px;border-radius:10px">` : '<span class="mute small">None</span>'}<input type="file" id="set-payqr" accept="image/*" style="flex:1 1 160px">${shop.payQr ? '<button class="sm ghost" data-act="delpayqr">Remove</button>' : ''}</div></div>` : ''}</div>`).join('')}
@@ -5825,7 +5882,7 @@ function bkManage(u) {
   <div class="plan2"><div class="row"><div style="flex:1 1 220px"><span class="mute small">${st.k === 'trial' ? 'Free trial' : 'Plan'} ${st.k === 'expired' ? 'ended' : 'ends'}</span><div style="font-size:24px;font-weight:700;letter-spacing:-.02em">${esc(dt(st.until))}</div><span class="small ${dl < 0 ? 'offl' : dl <= 7 ? 'up' : 'dn'}">${dl < 0 ? `${-dl} day${dl === -1 ? '' : 's'} ago` : dl === 0 ? 'today' : `${dl} day${dl === 1 ? '' : 's'} left`}</span></div><a class="btn sm" href="#board-${esc(t.slug)}" target="_blank" rel="noopener">TV board ↗</a><a class="btn sm" href="#menu-${esc(t.slug)}" target="_blank" rel="noopener">QR menu ↗</a></div>
    <h4>Extend free (no payment)</h4><div class="row">${[[7, 0, '+7 days'], [15, 0, '+15 days'], [0, 1, '+1 month'], [0, 3, '+3 months'], [0, 6, '+6 months'], [0, 12, '+1 year']].map(([d, mo, l]) => `<button class="sm" data-act="bkext" data-u="${esc(u)}" data-d="${d}" data-m="${mo}">${l}</button>`).join('')}</div>
    <h4>Or set the end date</h4><div class="row"><input id="bk-end" type="date" style="max-width:200px" value="${new Date(Math.max(st.until, Date.now())).toISOString().slice(0, 10)}" aria-label="New end date"><button class="sm" data-act="bkend" data-u="${esc(u)}">Set end date</button><span class="mute small">An earlier date shortens the plan.</span></div>
-   <div class="row"><button class="sm" data-act="bkreset" data-u="${esc(u)}">🔑 Password reset link for the owner</button></div>
+   <div class="row"><button class="sm acc" data-act="agopen" data-tid="${esc(u)}">🧪 Open this store (no sign-in)</button><button class="sm" data-act="bklogin" data-u="${esc(u)}">🔐 Set owner login &amp; password</button><button class="sm" data-act="bkreset" data-u="${esc(u)}">🔑 Password reset link for the owner</button></div>
    ${bkStaff(t)}<h4>Plan and modules</h4>${bkPlanInfo(t)}<div class="row"><select id="bk-plan" style="max-width:220px">${PLANS.map(p => `<option value="${p}" ${planOf(t) === p ? 'selected' : ''}>${esc(planName(p))} · ${rs(planPriceT(p, typeOf(t), s))}</option>`).join('')}</select><button class="sm" data-act="bkplan" data-u="${esc(u)}">Change plan</button></div><h4>Price for this store</h4><p class="mute small" style="margin:0 0 6px">₹ a month ${esc(gstNote())}. Used for this store’s renewals and Razorpay payments. Leave a box empty for the normal price.${s.offer ? ' Set from a special-price link.' : ''}</p><div class="row" style="align-items:end">${PLANS.map(p => `<label class="f small" style="flex:1 1 110px;max-width:160px">${esc(planName(p))}<input type="number" min="1" step="1" data-bkprice="${p}" placeholder="${r0(planPriceT(p, typeOf(t), null))}" value="${storePrice(p, s) ? r0(storePrice(p, s)) : ''}"></label>`).join('')}<button class="sm acc" data-act="bkprice" data-u="${esc(u)}">Save prices</button></div><div class="bkmods">${FEATS.map(([f, l]) => { const ad = (s.addons || {})[f], on = has(f, t, s); return `<label class="f small">${esc(l)}<select data-bkaddon="${f}" data-u="${esc(u)}"><option value="" ${ad == null ? 'selected' : ''}>Plan (${planFeats(planOf(t)).includes(f) ? 'on' : 'off'})</option><option value="1" ${ad === true ? 'selected' : ''}>On for this store</option><option value="0" ${ad === false ? 'selected' : ''}>Off for this store</option></select></label>`; }).join('')}</div>
    <div class="row" style="margin-top:14px"><button class="sm acc" data-act="recpay" data-u="${esc(u)}">Record a payment</button><button class="sm" data-act="bksusp" data-u="${esc(u)}">${s.suspended ? 'Resume store' : 'Suspend store'}</button></div></div>
   <div><h4 style="margin:0 0 8px">Send an email ${due ? '<span class="pill st-trial">reminder due</span>' : ''}</h4><div class="chips wrapc" style="padding:0 0 8px">${Object.entries(MAILS).map(([x, T]) => `<button class="chip ${x === k ? 'on' : ''}" data-act="bktpl" data-u="${esc(u)}" data-k="${x}">${T.ic} ${esc(T.n)}${x === autoTpl(st) ? ' · suggested' : ''}</button>`).join('')}</div>
@@ -5895,7 +5952,7 @@ function vBackend() {
     <details><summary class="small"><b>How to set up Brevo</b></summary><ol class="small" style="margin:8px 0 0;padding-left:18px;display:grid;gap:4px"><li>Sign in at <b>app.brevo.com</b> (the free plan sends 300 emails a day).</li><li>Senders, domains & dedicated IPs → add and verify your sender email (best: authenticate your domain, e.g. governlogic.com, so emails don’t land in spam).</li><li>SMTP &amp; API → <b>SMTP</b> tab: the server, port and login are already filled in above. Click <b>Generate a new SMTP key</b>, copy it (starts with xsmtpsib-) and paste it in <b>SMTP key</b>. Or, on the <b>API keys</b> tab, generate an API key (starts with xkeysib-) and paste it in the API key box. Keys are stored on the server only and never shown again.</li><li>Send a test email. Then switch on automatic reminders: welcome emails for new stores and reminders on the days set below, at most 50 a day, never the same email twice.</li></ol></details></div>` + `${bkAds()}${bkPhone()}<h2>WhatsApp messages (all stores)</h2><div class="card" style="display:grid;gap:12px">
     <div class="grid2"><label class="f">WhatsApp to store customers<select data-cfg="waMode">${[['off', 'Off'], ['tap', 'Tap to send (free): staff tap a button, WhatsApp opens with the message ready'], ['auto', 'Automatic from your WhatsApp Business number (API)']].map(([v, n]) => `<option value="${v}" ${waMode() === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
     <div class="f">Messages<div class="row" style="gap:12px">${[['placed', 'Order received'], ['ready', 'Order ready'], ['paid', 'Bill after payment']].map(([k, n]) => `<label class="row small" style="gap:6px"><input type="checkbox" data-act="cwaon" data-k="${k}" ${waOnOf()[k] ? 'checked' : ''}> ${n}</label>`).join('')}</div></div></div>
-    <p class="mute small" style="margin:0">One WhatsApp number (yours) sends for every store. Each message starts with the store’s name, e.g. “Vaishnavi Grand: your order (Table 3) is ready and on its way to your table. Thank you!”</p>
+    <p class="mute small" style="margin:0">Each store sends only from its <b>own</b> WhatsApp number: stores that connect their number in their Settings send automatically, the others use tap-to-send from their own phone. The number below is used only for your messages to stores. Emails can go to a group of addresses per store.</p>
     <p class="small" style="margin:0">${bvInfo ? (bvInfo.err ? '' : bvInfo.wa ? `<span class="dn">✓ WhatsApp connected</span> · Phone number ID ${esc(bvInfo.waPhoneId)} · token ${esc(bvInfo.waTail)}` : '<span class="up">WhatsApp API not connected</span>') : ''}</p>
     <div class="grid2"><label class="f">Phone number ID<input id="wa-pid" inputmode="numeric" maxlength="25" placeholder="${esc((bvInfo && bvInfo.waPhoneId) || '1234567890123456')}"></label><label class="f">Permanent access token<input id="wa-tok" type="password" autocomplete="off" placeholder="${bvInfo && bvInfo.wa ? 'Saved · paste a new one to replace' : 'EAAG…'}"></label>
     ${C('waTpl', 'Message template name', { ph: 'order_update' })}${C('waLang', 'Template language code', { ph: 'en' })}</div>
@@ -6160,7 +6217,7 @@ function render0() {
   if (view === 'home') { app.innerHTML = vHome(); return; }
   if (view === 'login') { app.innerHTML = vLogin(); return; }
   if (view === 'register') { app.innerHTML = vRegister(); return; }
-  if (view === 'backend') { if (SELF) { location.replace(PAGE_URL + 'admin'); return; } if (me.isOwner) watchAll(); app.innerHTML = vBackend(); return; }
+  if (view === 'backend') { if (SELF) { location.replace(sameBase() + 'admin'); return; } if (me.isOwner) watchAll(); app.innerHTML = vBackend(); return; }
   if (!me.id) { app.innerHTML = vLogin(); return; }
   if (my.t === undefined) { app.innerHTML = '<div class="empty" style="padding-top:30vh">Loading your shop…</div>'; return; }
   if (!my.t) { app.innerHTML = vNoCompany(); return; }
@@ -6385,6 +6442,7 @@ document.addEventListener('click', async e => {
   else if (Q_ACTS.includes(a)) await qAct(a, b);
   else if (S_ACTS.includes(a)) await sAct(a, b);
   else if (T_ACTS.includes(a)) await tAct(a, b);
+  else if (AG_ACTS.includes(a)) await agAct(a, b);
   else if (U_ACTS.includes(a)) await uAct(a, b);
   else if (V_ACTS.includes(a)) await vAct(a, b);
   else if (W_ACTS.includes(a)) await wAct(a, b);
@@ -6570,7 +6628,7 @@ document.addEventListener('click', async e => {
   else if (a === 'dcsave') { const d0 = rep.today || {}, ctr = (($('#dc-ctr') || {}).value || ''), n = k => Math.round((parseFloat(($('#' + k) || {}).value) || 0) * 100), cash = ctr ? (((d0.byCounter || {})[ctr] || {}).cash || 0) : cashIn(d0), out = (d0.cashOut || []).reduce((x, y) => x + y.amt, 0), open = n('dc-open'), counted = n('dc-count'); if (!(($('#dc-count') || {}).value || '').trim()) return toast('Enter the cash you counted');
     const exp = open + cash - out, c = { open, cash, out, exp, counted, diff: counted - exp, bank: n('dc-bank'), note: (($('#dc-note') || {}).value || '').trim().slice(0, 100), by: staff(), at: Date.now() };
     await withLease(db.doc('tenants/' + shop.uid + '/days/' + isoDay()), d => { d.date = d.date || isoDay(); if (ctr) { d.closeBy = { ...(d.closeBy || {}), [ctr]: c }; } else d.close = c; if (c.diff) d.audit = [...(d.audit || []), { at: Date.now(), by: staff(), k: c.diff < 0 ? 'Cash short' : 'Cash extra', ref: ctr, amt: Math.abs(c.diff), why: c.note }].slice(-400); }); rep.loaded = ''; closeModal(); toast(c.diff ? 'Day closed · difference ' + rs(c.diff) : 'Day closed · cash matches'); render(); }
-  else if (a === 'dmsave') { const to = (($('#dm-to') || {}).value || '').trim(), on = !!($('#dm-on') || {}).checked; if (on && !okEmail(to)) return toast('Enter a valid email'); const s2 = clone(shop); s2.dayMail = { to: to.slice(0, 120), on }; await saveShop(s2); toast(on ? 'Daily summary will be emailed to ' + to : 'Daily summary email is off'); }
+  else if (a === 'dmsave') { const to = (($('#dm-to') || {}).value || '').trim(), on = !!($('#dm-on') || {}).checked; const L = agMails(to); if (on && !L.length) return toast('Enter a valid email'); const s2 = clone(shop); s2.dayMail = { to: L.join(', '), on }; await saveShop(s2); toast(on ? 'Daily summary will be emailed to ' + to : 'Daily summary email is off'); }
   else if (a === 'scanadd') { const add = scanRows.filter(r => r.on && r.name.trim()), have = new Set(shop.items.map(i => i.name.toLowerCase())), nw = add.filter(r => !have.has(r.name.toLowerCase())); if (!nw.length) return toast('Nothing new to add'); if (shop.items.length + nw.length > 800) return toast('One shop can hold about 800 products. Untick some.');
     const s2 = clone(shop), items = nw.map(r => newItem({ name: r.name.trim(), cat: r.cat.trim() || 'General', price: Math.round((+r.price || 0) * 100), veg: r.veg })); s2.items.push(...items); items.forEach(i => { if (!s2.cats.includes(i.cat)) s2.cats.push(i.cat); }); await saveShop(s2); scanRows = []; closeModal(); toast('Added ' + items.length + ' products. Check prices on the Products page.'); render(); }
   else if (a === 'crnew') openModal(crSheet(null, 'new'));
